@@ -13,3 +13,8 @@
   light/dark); italic font removed; `easynnv-runner` publishing, the `easynnv-verify` alias and the
   old-label prune command removed; screenshot 276 → 103 KB. Train hint no longer names Get started.
 - Links (owner): colinkessler.space → https://ckessler2.github.io/ (footer Homepage, README, smoke test's foreign origin, notes).
+- CI: first build passed every test but could not publish (write_package: owner to grant access);
+  the next two failed pulling python:3.11-slim from Docker Hub (429 rate limit). Base image now from
+  AWS's public copy in CI (`ARG BASE`; local builds unchanged).
+- Automation (owner): `vehicle-web-gui-verify --json` summary; smoke test checks it (64/69 checks);
+  README recipes (Python, IDX, one container, GitHub Actions), tested with a stand-in vehicle.

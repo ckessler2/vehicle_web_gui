@@ -63,7 +63,7 @@ is a desktop app; in December 2026 its release 0.3.1 did not start with Vehicle 
   more often, then verify the result. Networks ▾ keeps every version, to compare.
 - **Run records:** versions, input hashes, verdicts and a command that repeats the run.
 - **Scripts and CI:** the same image verifies from the command line, with an exit code for the
-  verdict.
+  verdict and, if you ask, a JSON summary.
 
 ## Using it
 
@@ -169,6 +169,95 @@ docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -
   `ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0`. Without a tag you get the latest image.
 - **Plain Vehicle:** any command works, e.g. `… ghcr.io/ckessler2/vehicle-web-gui vehicle --version`.
   Vehicle writes a cache file beside the specification, so the folder must be writable.
+- **Speed:** each `docker run` starts a container (a second or two); on Apple Silicon everything
+  runs emulated, several times slower.
+
+### JSON summary
+
+Add `--json`: stdout is then one JSON object (the usual lines go to stderr). Add `--cache out` to
+keep counterexamples as files in `out/`.
+
+```json
+{
+  "result": "fails",
+  "exitCode": 1,
+  "held": 1,
+  "failed": 1,
+  "properties": [
+    { "name": "belowTwoAndAHalf", "verdict": "holds", "errors": [] },
+    { "name": "belowOneAndAHalf", "verdict": "fails", "errors": [], "counterexample": "out/belowOneAndAHalf-assignments" }
+  ],
+  "errors": [],
+  "vehicle": "0.30.0",
+  "image": "2026-12-16-abc1234"
+}
+```
+
+`verdict` is `holds`, `fails`, `timeout` or `unknown`; `result` is `holds`, `fails` or `error`,
+matching the exit code. A property over a dataset or a tensor has one entry per element, named
+like `robust!3`.
+
+### From Python
+
+```python
+import json, os, subprocess
+
+IMAGE = "ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0"  # pinned, so results don't change by themselves
+USER = ["--user", f"{os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []  # not on Windows
+
+def verify(*args):
+    """Runs vehicle-web-gui-verify in this folder and returns its JSON summary."""
+    command = ["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{os.getcwd()}:/work", "-w", "/work",
+               *USER, IMAGE, "vehicle-web-gui-verify", "--json", *args]
+    return json.loads(subprocess.run(command, capture_output=True, text=True, check=False).stdout)
+
+report = verify("--specification", "spec.vcl", "--network", "f:model.onnx", "--solver", "Marabou", "--cache", "out")
+for p in report["properties"]:
+    print(p["name"], p["verdict"])
+```
+
+Counterexamples are IDX files, one per variable, in the folder `counterexample` names:
+
+```python
+import numpy as np
+
+def read_idx(path):
+    data = open(path, "rb").read()
+    dtype = {0x08: ">u1", 0x09: ">i1", 0x0B: ">i2", 0x0C: ">i4", 0x0D: ">f4", 0x0E: ">f8"}[data[2]]
+    shape = np.frombuffer(data, ">u4", data[3], 4)
+    return np.frombuffer(data, dtype, offset=4 + 4 * data[3]).reshape(shape)
+```
+
+### Many runs, one container
+
+For loops over many networks or settings, start one container and run each check in it; this
+skips the start-up each time.
+
+```bash
+docker run -d --name vwg --init --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0 sleep infinity
+```
+
+```bash
+docker exec vwg vehicle-web-gui-verify --json --specification spec.vcl --network f:model.onnx --solver Marabou
+```
+
+```bash
+docker rm -f vwg
+```
+
+Several containers can run at once; give each its own `--cpus` and `--memory`.
+
+### GitHub Actions
+
+A failing property fails the step (exit code 1):
+
+```yaml
+- name: Verify the network
+  run: >
+    docker run --rm -v "$PWD:/work" --user "$(id -u):$(id -g)" -w /work
+    ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0
+    vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
+```
 
 ## How it works
 

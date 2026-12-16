@@ -44,8 +44,8 @@ backlog.
 - **Commands:**
   - `npm test` (18 tests, no dependencies).
   - `docker build --platform linux/amd64 --target marabou -f runner/Dockerfile -t
-    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (63 checks;
-    68 on `--target train`), `node runner/check_parser.mjs <events file>`
+    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (64 checks;
+    69 on `--target train`), `node runner/check_parser.mjs <events file>`
     (`VEHICLE_WEB_GUI_SMOKE_OUTPUT`), and `node runner/tutorial_test.mjs vehicle-web-gui:test`
     (every example, about 7 min, port 8765; `--training` for the training rounds).
   - **Releasing a version:** the version and date live in `CITATION.cff`.
@@ -63,6 +63,12 @@ backlog.
   `easynnv` names dropped, screenshot reduced to 256 colours (276 → 103 KB).
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
+- Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that
+  stays tied to its tab). `vehicle-web-gui-verify --json` prints a summary (verdict per property:
+  holds/fails/timeout/unknown, counterexample folder with `--cache`); README "Scripts and CI" has
+  Python, IDX-reading, one-container and GitHub Actions recipes. Exit codes unchanged.
+- CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
+  `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
 - **Waiting on the owner:** give this repository write access to the GHCR packages
   `vehicle-web-gui` (package settings, Manage Actions access); until then the

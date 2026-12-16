@@ -5,8 +5,11 @@
 # Vehicle publishes builds for Linux, macOS and Windows, but Marabou (maraboupy 2.0.0) only for x86
 # Linux and Intel macOS, on Python 3.8-3.11; so the image is linux/amd64 (Apple Silicon Macs run it
 # under emulation, slower) on Python 3.11 (Vehicle needs >= 3.10).
+# BASE: the same Docker official image from another registry, if Docker Hub limits pulls (CI uses
+# AWS's copy: Docker Hub refuses anonymous pulls from busy GitHub runners).
+ARG BASE=python:3.11-slim
 # Vehicle, the server and the page.
-FROM python:3.11-slim AS app
+FROM ${BASE} AS app
 
 # Pre-built packages only, so no package's install scripts run. No versions pinned: always the newest.
 # --no-deps: vehicle-lang declares black, pytest and pre-commit (and their dependencies) as

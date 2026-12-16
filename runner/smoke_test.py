@@ -372,6 +372,17 @@ try:
         check("command line: vehicle-web-gui-verify exits 1 when a property does not hold",
               some.returncode == 1 and "belowOneAndAHalf: does not hold" in some.stdout
               and "belowTwoAndAHalf: holds" in some.stdout, some.stdout + some.stderr)
+        summary = ci("--json", "--cache", "out")
+        try:
+            report = json.loads(summary.stdout)
+            verdicts = {p["name"]: p["verdict"] for p in report["properties"]}
+        except (ValueError, KeyError, TypeError):
+            report, verdicts = {}, {}
+        check("command line: --json prints a summary with each verdict and the counterexample's folder",
+              summary.returncode == 1 and report.get("result") == "fails" and report.get("exitCode") == 1
+              and verdicts == {"belowTwoAndAHalf": "holds", "belowOneAndAHalf": "fails"}
+              and any(p.get("counterexample") for p in report.get("properties", [])),
+              summary.stdout + summary.stderr)
         held = ci("--property", "belowTwoAndAHalf")
         check("command line: vehicle-web-gui-verify exits 0 when all hold", held.returncode == 0, held.stdout + held.stderr)
         broken = ci("--property", "noSuchProperty")

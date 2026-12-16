@@ -51,7 +51,7 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
 - **Cleanup:** after every job the app kills the process group plus `kill(-1)` and wipes `/tmp`.
 - **Container flags:** `--read-only --tmpfs /tmp --cap-drop=ALL no-new-privileges --memory
   --cpus=2 --pids-limit=256 -p 127.0.0.1:8765:8765`.
-- **Smoke test:** 63 checks on the main image, 68 on the training image (folder, command-line and,
+- **Smoke test:** 64 checks on the main image, 69 on the training image (folder, command-line and,
   in the training image, train-then-verify checks included).
 
 ## CI (`.github/workflows/runner-image.yml`)

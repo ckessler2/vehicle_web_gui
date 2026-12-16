@@ -28,6 +28,9 @@ permissions:
 
 env:
   IMAGE: ghcr.io/ckessler2/vehicle-web-gui
+  # Docker's official Python image, from AWS's public copy: Docker Hub rate-limits (429) or refuses
+  # anonymous pulls from shared GitHub runners.
+  BASE: public.ecr.aws/docker/library/python:3.11-slim
 
 jobs:
   build:
@@ -41,9 +44,9 @@ jobs:
         run: |
           revision="$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
           echo "REVISION=$revision" >> "$GITHUB_ENV"
-          docker pull python:3.11-slim  # also recorded in the fingerprint below
+          docker pull "$BASE"  # also recorded in the fingerprint below
           docker build --pull --no-cache --platform linux/amd64 --target marabou \
-            --build-arg REVISION="$revision" -f runner/Dockerfile -t candidate .
+            --build-arg BASE="$BASE" --build-arg REVISION="$revision" -f runner/Dockerfile -t candidate .
 
       - name: Check the newest releases were installed
         run: |
@@ -73,7 +76,7 @@ jobs:
         id: fingerprint
         run: |
           {
-            docker image inspect python:3.11-slim --format '{{index .RepoDigests 0}}'
+            docker image inspect "$BASE" --format '{{index .RepoDigests 0}}'
             docker run --rm --entrypoint pip candidate freeze
             cat runner/Dockerfile runner/server.py runner/vehicle-web-gui-verify
             find index.html style.css src runner/example -type f | sort | xargs sha256sum
@@ -114,7 +117,7 @@ jobs:
       - name: Build the training image
         run: |
           docker build --platform linux/amd64 --target train \
-            --build-arg REVISION="$REVISION" -f runner/Dockerfile -t candidate-train .
+            --build-arg BASE="$BASE" --build-arg REVISION="$REVISION" -f runner/Dockerfile -t candidate-train .
 
       - name: Smoke test (training image)
         run: python3 runner/smoke_test.py candidate-train
