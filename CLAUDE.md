@@ -30,8 +30,8 @@ backlog.
 - **Accepted, documented security limits:** no cooldown on new releases; outbound network allowed
   from the container.
 - **Licence:** MIT, chosen by Claude; confirm with the owner if it comes up.
-- **Honest status:** "Not actively maintained"; every claim in the README must hold without
-  maintenance.
+- **Honest status:** every claim in the README must hold without maintenance. The owner removed
+  the README's "Not actively maintained" notice (2026-12-16); don't add it back.
 
 **Conventions:**
 
