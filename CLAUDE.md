@@ -5,7 +5,7 @@
 vehicle_web_gui is a web frontend for [Vehicle](https://github.com/vehicle-lang/vehicle) and
 Marabou, run as one Docker image (`ghcr.io/ckessler2/vehicle-web-gui`, rebuilt daily by
 `.github/workflows/runner-image.yml`). The container serves the page and runs Vehicle and Marabou,
-like JupyterLab. `README.md` is the landing page and user guide; colinkessler.space shows it at
+like JupyterLab. `README.md` is the landing page and user guide; the site shows it at
 `readme.html?repo=vehicle_web_gui`. `STATE.md` has the security model, CI, hard-won facts and the
 backlog.
 
@@ -37,7 +37,7 @@ backlog.
 
 - **Git:** finished, tested work goes to `main`. Keep model names out of commits and code; end
   commits with the attribution trailer from the session's instructions.
-- **Look:** one stylesheet, `style.css`: its first part came from colinkessler.space's `site.css`
+- **Look:** one stylesheet, `style.css`: its first part came from ckessler2.github.io's `site.css`
   (Inter upright only, colour tokens, header, tabs), then the app's rules (merged 2026-12-16,
   unused rules removed). No longer synced with the site.
 - **Before reporting:** `npm test`, the smoke test, and a browser check at 1280 px and 375 px.

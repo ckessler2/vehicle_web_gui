@@ -320,10 +320,10 @@ node runner/tutorial_test.mjs vehicle-web-gui
 The tutorial test takes about 7 minutes. To try changes to the page without rebuilding, add
 `-v "$PWD":/app/site:ro` to the start command, run from this folder.
 
-vehicle_web_gui was part of [colinkessler.space](https://colinkessler.space/) (and called easyNNV)
+vehicle_web_gui was part of [ckessler2.github.io](https://ckessler2.github.io/) (and called easyNNV)
 until December 2026; its earlier history is in
 [that repository](https://github.com/ckessler2/ckessler2.github.io).
 
 ## Licence and citation
 
-MIT (see `LICENSE`). To cite it, see `CITATION.cff`. By [Colin Kessler](https://colinkessler.space/).
+MIT (see `LICENSE`). To cite it, see `CITATION.cff`. By [Colin Kessler](https://ckessler2.github.io/).

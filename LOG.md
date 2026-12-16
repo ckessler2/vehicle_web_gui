@@ -12,3 +12,4 @@
   rules the app never uses (about 260 lines; screenshots before and after identical at 1280/375,
   light/dark); italic font removed; `easynnv-runner` publishing, the `easynnv-verify` alias and the
   old-label prune command removed; screenshot 276 → 103 KB. Train hint no longer names Get started.
+- Links (owner): colinkessler.space → https://ckessler2.github.io/ (footer Homepage, README, smoke test's foreign origin, notes).

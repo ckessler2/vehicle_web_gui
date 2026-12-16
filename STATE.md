@@ -7,7 +7,7 @@ for. Edit it in place; don't append to it. Last updated 2026-12-03 (skeleton app
 
 vehicle_web_gui (formerly Verify, then easyNNV) is a page plus one Docker image
 (`ghcr.io/ckessler2/vehicle-web-gui`, linux/amd64, Python 3.11) that serves the page and runs
-Vehicle and Marabou for it, like JupyterLab. Moved here from colinkessler.space's repository on
+Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io's repository on
 2026-12-16; the README is the user guide (it replaced the site's Get started and About pages).
 
 - `docker run … -p 127.0.0.1:8765:8765 ghcr.io/ckessler2/vehicle-web-gui`. The app prints

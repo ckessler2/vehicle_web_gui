@@ -59,7 +59,7 @@ function footer() {
     `${APP_NAME}: a web interface for `,
     vehicle,
     " and Marabou, running in Docker, by Colin Kessler (",
-    link("Homepage", "https://colinkessler.space/"),
+    link("Homepage", "https://ckessler2.github.io/"),
     ") · ",
     link("Source", REPO),
   );
