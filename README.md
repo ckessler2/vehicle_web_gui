@@ -7,12 +7,6 @@ own computer.
 
 ![The vehicle_web_gui editor: a Vehicle specification beside its verdicts (one property proved, one with a counterexample) and the counterexample's query graph](screenshot.png)
 
-**Not actively maintained.** Built and tested with Vehicle 0.30.0 and Marabou 2.0.0 (December
-2026). A daily build publishes a new image with newer releases only if every tutorial example
-still gives its verdicts, so each published image works, but it may be older than the newest
-Vehicle. If a release breaks something, or this repository goes 60 days without a change (GitHub
-then pauses the daily build), the last working image stays.
-
 ## Quick start
 
 1. Install Docker:
