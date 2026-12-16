@@ -8,3 +8,7 @@
   About, docs layout, `docs.css`, `llms.txt`, the site.css sync test).
 - Router: one tab (Editor) plus "About ↗" to the README; ⓘ links go to README sections.
 - Image label and CITATION.cff point here; workflow paths updated. STATE.md moved here.
+- Trim (owner): `site.css`, `style.css` and `css/vehicle.css` merged into one `style.css`, dropping
+  rules the app never uses (about 260 lines; screenshots before and after identical at 1280/375,
+  light/dark); italic font removed; `easynnv-runner` publishing, the `easynnv-verify` alias and the
+  old-label prune command removed; screenshot 276 → 103 KB. Train hint no longer names Get started.

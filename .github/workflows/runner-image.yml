@@ -28,9 +28,6 @@ permissions:
 
 env:
   IMAGE: ghcr.io/ckessler2/vehicle-web-gui
-  # The image's name before the rename (2026-12-04): published too for now, so commands and run
-  # records that name it keep getting updates.
-  OLD_IMAGE: ghcr.io/ckessler2/easynnv-runner
 
 jobs:
   build:
@@ -79,7 +76,7 @@ jobs:
             docker image inspect python:3.11-slim --format '{{index .RepoDigests 0}}'
             docker run --rm --entrypoint pip candidate freeze
             cat runner/Dockerfile runner/server.py runner/vehicle-web-gui-verify
-            find index.html style.css css src runner/example -type f | sort | xargs sha256sum
+            find index.html style.css src runner/example -type f | sort | xargs sha256sum
           } > "$RUNNER_TEMP/contents.txt"
           { echo '### Image contents'; echo '```'; head -40 "$RUNNER_TEMP/contents.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           echo "tag=c-$(sha256sum "$RUNNER_TEMP/contents.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
@@ -100,19 +97,17 @@ jobs:
           # The first image with each Vehicle release keeps its tag for good: never overwritten.
           # The content tag ($TAG) goes last: it marks the image as published (checked above), so if
           # any push fails, the next run publishes again.
-          for image in "$OLD_IMAGE" "$IMAGE"; do
-            tags="$REVISION $(date -u +%Y-%m-%d) latest"
-            if docker manifest inspect "$image:vehicle-$VEHICLE" > /dev/null 2>&1; then
-              echo "$image:vehicle-$VEHICLE already published; keeping it."
-            else
-              tags="$tags vehicle-$VEHICLE"
-            fi
-            for tag in $tags "$TAG"; do
-              docker tag candidate "$image:$tag"
-              docker push "$image:$tag"
-            done
+          tags="$REVISION $(date -u +%Y-%m-%d) latest"
+          if docker manifest inspect "$IMAGE:vehicle-$VEHICLE" > /dev/null 2>&1; then
+            echo "$IMAGE:vehicle-$VEHICLE already published; keeping it."
+          else
+            tags="$tags vehicle-$VEHICLE"
+          fi
+          for tag in $tags "$TAG"; do
+            docker tag candidate "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
           done
-          echo "Published $IMAGE:$REVISION and $OLD_IMAGE:$REVISION ($TAG)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published $IMAGE:$REVISION ($TAG)" >> "$GITHUB_STEP_SUMMARY"
 
       # The training image: the image above (same layers, from the build cache) plus PyTorch and
       # train.py. Its smoke test trains two examples and has Marabou prove the trained networks.

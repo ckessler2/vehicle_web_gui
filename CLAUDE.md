@@ -22,8 +22,8 @@ backlog.
   Reproducibility comes from revision tags (`vehicle-X.Y.Z`) and run records.
 - **Minimal UI with details on demand:** ⓘ popovers and disclosures; short, plain text.
 - **Names:** image `vehicle-web-gui`, CLI `vehicle-web-gui-verify`. Internal route key stays
-  `verify`. The workflow also publishes the old image name `easynnv-runner`, and the image keeps
-  `easynnv-verify` as an alias, so old commands and run records work; drop them later.
+  `verify`. The old names (image `easynnv-runner`, CLI `easynnv-verify`) were dropped 2026-12-16
+  (owner); the last `easynnv-runner` image stays on GHCR but gets no updates.
 - **Later, only when asked:** a GPU training image, and VNNLIB verifiers.
 - **The app lives and dies with its tab:** beacon on close, heartbeat every 5 s, 120 s idle stop,
   Stop button.
@@ -37,8 +37,9 @@ backlog.
 
 - **Git:** finished, tested work goes to `main`. Keep model names out of commits and code; end
   commits with the attribution trailer from the session's instructions.
-- **Look:** `site.css` and `fonts/` are copies of colinkessler.space's (Inter, colour tokens, header,
-  tabs). They no longer sync automatically; copy them over again if the site's look changes.
+- **Look:** one stylesheet, `style.css`: its first part came from colinkessler.space's `site.css`
+  (Inter upright only, colour tokens, header, tabs), then the app's rules (merged 2026-12-16,
+  unused rules removed). No longer synced with the site.
 - **Before reporting:** `npm test`, the smoke test, and a browser check at 1280 px and 375 px.
 - **Commands:**
   - `npm test` (18 tests, no dependencies).
@@ -58,11 +59,13 @@ backlog.
 - Moved to its own repository (2026-12-16, owner). The README replaced the site's Get started and
   About pages; the app has one tab, Editor, and "About ↗" links to the README. Code and
   config without `.md` files: 7,950 → 6,724 lines.
+- Trimmed (2026-12-16, owner): three stylesheets merged into `style.css`, italic font and old
+  `easynnv` names dropped, screenshot reduced to 256 colours (276 → 103 KB).
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
-  by both the new and the old label.
+  by that label only (the README gives `docker rmi` for images from before the move).
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
 - **Waiting on the owner:** give this repository write access to the GHCR packages
-  `vehicle-web-gui` and `easynnv-runner` (package settings, Manage Actions access); until then the
+  `vehicle-web-gui` (package settings, Manage Actions access); until then the
   daily build can't publish. macOS (Apple Silicon) testing; contacting the Vehicle team.
 - Key files: `runner/server.py`, `runner/vehicle-web-gui-verify`, `runner/Dockerfile`,
   `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,

@@ -884,7 +884,7 @@ function renderSteps(steps) {
   const list = el("ol");
   list.append(...steps.map((step) => el("li", "", step)));
   details.append(el("summary", "", "Steps"), list);
-  if (!runner.info?.train) details.append(hint("Train needs the training image: tick Training in Get started."));
+  if (!runner.info?.train) details.append(hint("Train needs the training image: see Training in the README."));
   return details;
 }
 

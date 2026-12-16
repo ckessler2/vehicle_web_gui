@@ -1,5 +1,403 @@
-/* vehicle_web_gui's own rules. Colours, type, spacing, the header, tabs, footer, panels, buttons and
-   fields come from site.css (linked first). */
+/* vehicle_web_gui's styles, in one file. The first part (colours, type, spacing, header, tabs,
+   footer, buttons) started as colinkessler.space's site.css; the app's own rules follow.
+   Dark mode follows the system setting, or the header's toggle (body[data-theme]). */
+
+/* Inter, hosted here (fonts/, SIL Open Font License), so every visitor sees the same type. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #efedef;
+  --border: #d8dee8;
+  --border-strong: #747f8a;
+  --text: #17212b;
+  --muted: #536373;
+  --accent: #1d6fa5; /* sky blue: links, tabs, focus */
+  --accent-strong: #1d6fa5; /* behind white text (5.4:1), in both modes */
+  --on-accent: #ffffff;
+  --shadow: 0 14px 36px rgba(18, 35, 52, 0.08);
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --size-small: 0.85rem;
+  --size-body: 1rem;
+  --size-h3: 1.15rem;
+  --size-h2: 1.4rem;
+  --size-h1: 1.9rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius: 10px;
+  --page-width: 820px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c;
+    --surface: #1c2025;
+    --surface-2: #2d2f33;
+    --border: #3d4146;
+    --border-strong: #928f96;
+    --text: #f3f5f7;
+    --muted: #c6ced8;
+    --accent: #6cb6e8;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* A page's own toggle wins over the system setting. */
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15181c;
+  --surface: #1c2025;
+  --surface-2: #2d2f33;
+  --border: #3d4146;
+  --border-strong: #928f96;
+  --text: #f3f5f7;
+  --muted: #c6ced8;
+  --accent: #6cb6e8;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #efedef;
+  --border: #d8dee8;
+  --border-strong: #747f8a;
+  --text: #17212b;
+  --muted: #536373;
+  --accent: #1d6fa5;
+  --shadow: 0 14px 36px rgba(18, 35, 52, 0.08);
+}
+
+body[data-font-mode="serif"] {
+  --font: var(--font-serif);
+}
+
+/* Base */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keep the hidden attribute working on elements that set their own display. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--size-body);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: var(--size-h1); font-weight: 800; }
+h2 { font-size: var(--size-h2); font-weight: 700; }
+h3 { font-size: var(--size-h3); font-weight: 700; }
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+/* Links are coloured, not underlined; the underline appears on hover and keyboard focus. */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 1em;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.mono {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+}
+
+/* Layout */
+
+.site-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* children never widen the page */
+  gap: 20px;
+}
+
+.page-stack,
+.page-flow {
+  display: grid;
+  gap: 20px;
+}
+
+/* Long code lines scroll inside their block instead of widening the page. */
+.page-stack > *,
+.page-flow > * {
+  min-width: 0;
+}
+
+/* Header: title and tagline, optional settings on the right, optional tabs below */
+
+.site-header {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.header-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+}
+
+.header-brand {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.site-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.header-spacer {
+  flex: 1;
+}
+
+.header-checks {
+  display: flex;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.header-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subtabs {
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+  overflow-x: auto;
+}
+
+.subtab {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-weight: 700; /* bold tabs (owner, 2026-12-11) */
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.subtab:hover {
+  color: var(--text);
+}
+
+.subtab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.site-footer {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+/* Buttons: .run-button for a page's main action, .secondary-button for the rest */
+
+.run-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.run-button {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.run-button:disabled,
+.secondary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checkbox {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.checkbox input {
+  accent-color: var(--accent);
+}
+
+/* Fingers need bigger targets than mouse pointers. */
+
+/* Every page's image (photo or logo) sits top left, square. */
+.page-image {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+
+/* A tool's logo is its title: left of the header, spanning the bar and the tabs. */
+.site-header:has(> .header-brand) {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: var(--space-5);
+}
+
+.site-header > .header-brand {
+  grid-row: span 2;
+}
+
+.site-header > .header-brand .page-image {
+  width: 112px;
+  height: 112px;
+  /* The logo sits in a small box (owner, 2026-12-11) */
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* Border back (owner, 2026-12-11); plain white in every look and in dark mode (owner, 2026-12-11) */
+  background: #fff;
+  object-fit: contain;
+}
+
+@media (pointer: coarse) {
+  .run-button,
+  .secondary-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-shell {
+    padding: var(--space-3);
+  }
+}
+
+@media (max-width: 520px) {
+  .page-image {
+    width: 72px;
+    height: 72px;
+  }
+  .site-header:has(> .header-brand) {
+    column-gap: var(--space-3);
+  }
+  .site-header > .header-brand .page-image {
+    width: 88px;
+    height: 88px;
+  }
+  :root {
+    --size-h1: 1.55rem;
+  }
+  .header-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    row-gap: 4px;
+  }
+  .site-title {
+    font-size: 1.1rem;
+  }
+  .header-spacer {
+    display: none;
+  }
+  .header-checks {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- vehicle_web_gui's own rules ---------- */
 
 /* One text size for the whole page (owner, 2026-12-10). */
 body {
@@ -18,14 +416,11 @@ body[data-theme="dark"] {
   --plot-trajectory: #5ec8ff;
 }
 
-
-.page-card h2:first-child,
 .panel h2:first-child,
 .panel h3:first-child {
   margin-top: 0;
 }
 
-.page-card p,
 .panel p,
 .panel li,
 .panel label,
@@ -34,41 +429,22 @@ body[data-theme="dark"] {
 .panel textarea,
 .panel summary,
 .panel strong,
-.panel span,
-.accordion,
-.accordion summary,
-.accordion-body,
-.field,
-.stat-chip {
+.panel span {
   font-size: var(--size-body);
 }
 
-.page-card p,
 .panel p,
 .panel li {
   line-height: 1.55;
 }
 
-.sim-layout > *,
-.control-stack,
-.results-stack,
-.accordion-group,
-.accordion,
-.accordion-body,
-.field-grid,
-.field {
-  min-width: 0;
-}
-
-.status,
-.section-note {
+.status {
   color: var(--muted);
 }
 
 @media (max-width: 640px) {
 
   .site-header,
-  .page-card,
   .panel {
     padding: var(--space-3);
   }
@@ -88,7 +464,6 @@ body[data-theme="dark"] {
   --warn-soft: #3a2f1c;
 }
 
-.header-action-button:disabled,
 .run-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -108,64 +483,8 @@ body[data-theme="dark"] {
   overflow: hidden;
 }
 
-.table-wrap {
-  overflow-x: auto;
-  max-height: 420px;
-  border: 1px solid var(--border);
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--size-small);
-  font-variant-numeric: tabular-nums;
-}
-
-.data-table th,
-.data-table td {
-  padding: 5px 8px;
-  text-align: right;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.data-table th {
-  position: sticky;
-  top: 0;
-  background: var(--panel-alt);
-  font-weight: 700;
-}
-
-.prose {
-  max-width: 900px;
-}
-
-.prose h2 {
-  margin-top: 1.4em;
-}
-
-.prose h2:first-child {
-  margin-top: 0;
-}
-
-.prose code {
-  font-family: var(--font-mono);
-}
-
-.page-flow > p,
-.page-flow > .stats-grid {
+.page-flow > p {
   margin: 0;
-}
-
-.data-table th:first-child,
-.data-table td:first-child {
-  text-align: left;
-}
-
-/* Let wide tables scroll inside their card instead of widening the page. */
-.page-stack > *,
-.prose {
-  min-width: 0;
 }
 
 .output-box {
@@ -245,14 +564,6 @@ body[data-theme="dark"] .segmented > .is-active {
   white-space: normal;
 }
 
-.popover-start {
-  left: -8px;
-}
-
-.popover-end {
-  right: 0;
-}
-
 .popover-panel p {
   margin: 0;
 }
@@ -316,16 +627,7 @@ body[data-theme="dark"] .segmented > .is-active {
   .status-pill.is-busy .status-dot { animation: none; }
 }
 
-/* Copy buttons confirm with a tick; .is-primary marks a page's main action. */
-.copy-button.is-primary {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: #fff;
-  font-weight: 600;
-}
-
-.copy-button.is-copied,
-.copy-button.is-primary.is-copied {
+.copy-button.is-copied {
   background: #2e7d32;
   border-color: #2e7d32;
   color: #fff;
@@ -388,3 +690,752 @@ body[data-theme="dark"] .segmented > .is-active {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Run tab: toolbar, editor beside output ---------- */
+
+.vw-page {
+  gap: 12px;
+}
+
+.vw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Wide screens: two cells that line up with the editor and result columns below (.vw-layout).
+   The first column plus the toolbar's 8 px gap equals the editor column plus the layout's
+   12 px gap (55% of the width less 12 px, plus 12 px), so the main action starts exactly
+   above the result pane. */
+.vw-toolbar {
+  display: grid;
+  grid-template-columns: calc(55% - 2.6px) minmax(0, 1fr);
+}
+
+.vw-tools,
+.vw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vw-toolbar .run-button,
+.vw-toolbar .secondary-button {
+  padding: 7px 12px;
+}
+
+.vw-primary {
+  min-width: 92px;
+}
+
+.vw-tool {
+  white-space: nowrap;
+}
+
+.vw-tool.is-missing {
+  box-shadow: inset 0 0 0 1px var(--bad);
+  color: var(--bad);
+}
+
+.vw-needs {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.vw-needs:empty {
+  display: none;
+}
+
+.vw-spacer {
+  flex: 1 1 0;
+}
+
+.vw-toolbar .popover-panel {
+  min-width: 240px;
+}
+
+.vw-menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.vw-menu-item:hover,
+.vw-menu-item:focus-visible {
+  background: var(--surface-2);
+}
+
+.vw-inputs-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.vw-input-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.vw-input-row:has(.vw-param) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.vw-input-name {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.vw-input-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.vw-input-file.is-missing {
+  color: var(--bad);
+}
+
+.vw-param,
+.vw-number {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.vw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* The editor: a transparent textarea over its highlighted copy (.vw-highlight). Both share box,
+   font and spacing, so every character lines up. */
+.vw-editor-box {
+  position: relative;
+  min-width: 0;
+}
+
+.vw-editor,
+.vw-highlight {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.vw-editor {
+  position: relative;
+  display: block;
+  height: max(60vh, calc(100vh - 230px));
+  min-height: 240px;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--text);
+  resize: vertical;
+}
+
+.vw-editor::placeholder {
+  color: var(--muted);
+}
+
+.vw-highlight {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.vcl-comment { color: #6a737d; }
+.vcl-ann { color: #8a3fb8; }
+.vcl-kw { color: #0b5cad; }
+.vcl-type { color: #0b7d6e; }
+.vcl-num { color: #1f7a1f; }
+body[data-theme="dark"] .vcl-comment { color: #8b949e; }
+body[data-theme="dark"] .vcl-ann { color: #d2a8ff; }
+body[data-theme="dark"] .vcl-kw { color: #79c0ff; }
+body[data-theme="dark"] .vcl-type { color: #56d4c3; }
+body[data-theme="dark"] .vcl-num { color: #7ee787; }
+
+.vw-editor:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -1px;
+}
+
+.vw-output {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.vw-link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.vw-link-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.vw-link-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Runner setup */
+
+.vw-setup {
+  display: grid;
+  gap: 10px;
+}
+
+.vw-setup .error-text,
+.vw-setup .field-hint {
+  margin: 0;
+}
+
+.vw-command {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.vw-command-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: all;
+}
+
+.vw-command .secondary-button {
+  padding: 6px 10px;
+  flex: none;
+}
+
+/* Results */
+
+.vw-results {
+  display: grid;
+  gap: 10px;
+}
+
+.vw-headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.vw-headline .status-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.vw-headline.is-ok { color: var(--ok); }
+.vw-headline.is-error { color: var(--bad); }
+.vw-headline.is-warn { color: var(--warn); }
+.vw-headline.is-idle { color: var(--text); font-weight: 600; }
+.vw-headline.is-ok .status-dot { background: var(--ok); }
+.vw-headline.is-error .status-dot { background: var(--bad); }
+.vw-headline.is-warn .status-dot { background: var(--warn); }
+.vw-headline.is-busy .status-dot {
+  background: var(--accent);
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.vw-note {
+  margin: 0;
+  padding: 5px 9px;
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 0 6px 6px 0;
+  font-size: var(--size-small);
+}
+
+.vw-rows {
+  display: grid;
+}
+
+.vw-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 0;
+  padding: 7px 2px;
+  min-width: 0;
+}
+
+details.vw-row > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.vw-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.vw-row > summary .vw-row-head::after {
+  content: "▸";
+  margin-left: auto;
+  color: var(--muted);
+}
+
+details.vw-row[open] > summary .vw-row-head::after {
+  content: "▾";
+}
+
+.vw-icon {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.vw-icon.is-proved { color: var(--ok); }
+.vw-icon.is-false,
+.vw-icon.is-error { color: var(--bad); }
+.vw-icon.is-timeout,
+.vw-icon.is-unknown { color: var(--warn); }
+.vw-icon.is-running {
+  color: var(--accent);
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.vw-row-name {
+  font-family: var(--font-mono);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vw-row-label {
+  color: var(--muted);
+}
+
+.vw-row.is-pending .vw-row-name,
+.vw-row.is-skipped .vw-row-name {
+  color: var(--muted);
+}
+
+.vw-value-box {
+  margin: 0 0 6px 2.1em;
+}
+
+.vw-value {
+  max-height: 12em;
+  margin: 0;
+  overflow: auto;
+  font-size: var(--size-small);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vw-time,
+.vw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+
+.vw-error-text {
+  margin: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border-left: 3px solid var(--bad);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--bad) 9%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vw-full > summary,
+.vw-queries > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.vw-full[open] > summary,
+.vw-queries[open] > summary {
+  margin-bottom: 6px;
+}
+
+.vw-output-text {
+  margin: 0;
+  max-height: 420px;
+  font-size: var(--size-small);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vw-headline.is-busy .status-dot,
+  .vw-icon.is-running {
+    animation: none;
+  }
+}
+
+/* Phone: editor first, toolbar stays reachable at the top. */
+@media (max-width: 799px) {
+  .vw-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vw-toolbar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    gap: 6px;
+    padding: 6px 0;
+    background: var(--surface);
+  }
+
+  /* Narrow screens: one wrapping row, main action first. */
+  .vw-tools,
+  .vw-actions {
+    display: contents;
+  }
+
+  .vw-primary {
+    order: -2;
+  }
+
+  .vw-needs {
+    order: -1;
+  }
+
+  .vw-spacer,
+  .vw-status {
+    order: 1;
+  }
+
+  .vw-editor {
+    height: 50vh;
+  }
+
+  .vw-output {
+    scroll-margin-top: 110px;
+  }
+}
+
+.vw-subrows {
+  margin: 0 0 6px 2.1em;
+}
+
+/* Grids whose content includes unwrapped text (pre, long names) must not grow past the pane. */
+.vw-output,
+.vw-results,
+.vw-rows,
+.vw-setup {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vw-full {
+  min-width: 0;
+}
+
+/* Popover panels size to their content (up to the shared max), then fitPopovers keeps them on screen. */
+.vw-page .popover-panel {
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+}
+
+/* ---------- Examples menu and property selection ---------- */
+
+.vw-menu-note {
+  margin: 2px 8px 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  max-width: 330px;
+}
+
+.vw-props-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.vw-prop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+/* Open menu: the tutorial's examples, grouped by chapter, in a scrolling list. */
+.vw-example-list {
+  display: grid;
+  gap: 1px;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.vw-example-group {
+  margin: 8px 8px 2px;
+  font-size: var(--size-small);
+  font-weight: 600;
+  max-width: 330px;
+}
+
+.vw-example-group:first-child {
+  margin-top: 2px;
+}
+
+.vw-example-group .inline-link {
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.vw-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+
+.vw-time .vw-number {
+  width: 6em;
+}
+
+.vw-input-row select {
+  grid-column: 1 / -1;
+}
+
+/* Counterexample renderers (renderers.js): a choice of Picture or Values, and the picture. */
+.vw-renderer {
+  margin-bottom: 4px;
+  font-size: var(--size-small);
+}
+
+.vw-figure {
+  margin: 0;
+}
+
+.vw-picture {
+  display: block;
+  border: 1px solid var(--border);
+  image-rendering: pixelated;
+}
+
+.vw-figure figcaption {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+/* Queries (query-graph.js): each property's queries as a graph, and the text of the one picked. */
+.vw-queries {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vw-queries select {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.vw-graph-box {
+  overflow: auto;
+  max-height: 480px;
+  padding: 4px;
+}
+
+.vw-graph {
+  display: block;
+  font-size: 12px;
+}
+
+.vw-edge {
+  fill: none;
+  stroke: var(--border-strong);
+}
+
+.vw-node rect {
+  fill: var(--panel-alt);
+  stroke: var(--border-strong);
+}
+
+.vw-node text {
+  fill: var(--text);
+}
+
+.vw-node .vw-node-state {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.vw-node.is-query {
+  cursor: pointer;
+}
+
+.vw-node.is-property text {
+  font-weight: 600;
+}
+
+.vw-node.is-good rect {
+  fill: color-mix(in srgb, var(--ok) 15%, var(--surface));
+  stroke: var(--ok);
+}
+
+.vw-node.is-bad rect {
+  fill: color-mix(in srgb, var(--bad) 15%, var(--surface));
+  stroke: var(--bad);
+}
+
+.vw-node.is-running rect {
+  stroke: var(--warn);
+  stroke-dasharray: 4 3;
+}
+
+.vw-node.is-picked rect,
+.vw-node:focus-visible rect {
+  stroke-width: 3;
+}
+
+.vw-node:focus {
+  outline: none;
+}
+
+.vw-query-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vw-query-text {
+  margin: 0;
+  max-height: 320px;
+  font-size: var(--size-small);
+}
+
+/* Train (train.js): its settings panel, and the trained networks after a run. */
+.vw-train-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 240px;
+}
+
+.vw-train-row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.vw-train-row .vw-number,
+.vw-train-row select {
+  width: 100%;
+}
+
+.vw-trained {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.vw-train-props {
+  display: grid;
+  gap: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.vw-networks-panel {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.vw-version {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.vw-version-text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vw-version-name {
+  font-family: var(--font-mono);
+}
+
+.vw-version-note {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.vw-steps {
+  margin: 0 0 12px;
+}
+
+.vw-steps summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vw-steps ol {
+  margin: 8px 0 0;
+  padding-left: 1.4em;
+}
+
+.vw-steps li + li {
+  margin-top: 4px;
+}
+

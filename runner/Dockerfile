@@ -21,11 +21,8 @@ RUN pip install --no-cache-dir --only-binary=:all: --upgrade --no-deps \
 COPY runner/server.py /app/server.py
 # For scripts and CI: vehicle verify with an exit code that says whether every property holds.
 COPY --chmod=755 runner/vehicle-web-gui-verify /usr/local/bin/vehicle-web-gui-verify
-# Its name before the rename to vehicle_web_gui (2026-12-04), so older run records still work.
-RUN ln -s vehicle-web-gui-verify /usr/local/bin/easynnv-verify
 # The page, served at http://127.0.0.1:8765/ (see server.py, serve_site).
-COPY index.html site.css style.css logo.png /app/site/
-COPY css /app/site/css
+COPY index.html style.css logo.png /app/site/
 COPY fonts /app/site/fonts
 COPY src /app/site/src
 COPY runner/example /app/site/runner/example

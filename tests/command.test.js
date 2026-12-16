@@ -39,7 +39,7 @@ test("command-line mode and removal", () => {
     `docker run --rm --platform=linux/amd64 -v "\${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ${IMAGE}:vehicle-0.30.0 vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou`,
   );
   assert.doesNotMatch(cliCommand({ os: "Windows" }), /--user/);
-  const prunes = removeCommands(); // this repository's label, and the one used before the move
-  assert.equal(prunes.length, 2);
+  const prunes = removeCommands();
+  assert.equal(prunes.length, 1);
   for (const prune of prunes) assert.match(prune, /^docker image prune -a -f --filter "label=org\.opencontainers\.image\.source=https:\/\/github\.com\/ckessler2\//);
 });

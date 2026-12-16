@@ -240,15 +240,15 @@ Known and accepted limits:
 ## Removing it
 
 Docker keeps the image after vehicle_web_gui stops, so the next start is quick; updates also
-leave old versions behind. These remove every vehicle_web_gui image (old versions and the
+leave old versions behind. This removes every vehicle_web_gui image (old versions and the
 training image too) and nothing else:
 
 ```bash
 docker image prune -a -f --filter "label=org.opencontainers.image.source=https://github.com/ckessler2/vehicle_web_gui"
-docker image prune -a -f --filter "label=org.opencontainers.image.source=https://github.com/ckessler2/ckessler2.github.io"
 ```
 
-The second line catches images from before this repository (until December 2026).
+Images from before this repository (December 2026) carry an older label; remove those with
+`docker rmi ghcr.io/ckessler2/vehicle-web-gui` (add `:train` for the training image).
 
 ## Reference
 
@@ -305,7 +305,7 @@ first 10 images.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/`, `css/`, `site.css`, `style.css`, `fonts/`, `logo.png` | The page (plain JavaScript, no libraries, no build step). |
+| `index.html`, `src/`, `style.css`, `fonts/`, `logo.png` | The page (plain JavaScript, no libraries, no build step). |
 | `runner/server.py` | The app's HTTP server (standard library only): serves the page, makes the key and prints the link, runs Vehicle and streams its output, checks every request, tracks open tabs, cleans up after each run. |
 | `runner/Dockerfile` | `python:3.11-slim` plus the newest `vehicle-lang`, `maraboupy` and `typing-extensions` (`--no-deps`), as an unprivileged user; target `train` adds CPU PyTorch and `runner/train.py`. |
 | `runner/vehicle-web-gui-verify` | The command-line mode. |
@@ -328,8 +328,7 @@ The tutorial test takes about 7 minutes. To try changes to the page without rebu
 
 vehicle_web_gui was part of [colinkessler.space](https://colinkessler.space/) (and called easyNNV)
 until December 2026; its earlier history is in
-[that repository](https://github.com/ckessler2/ckessler2.github.io). The image's old name,
-`ghcr.io/ckessler2/easynnv-runner`, is still published.
+[that repository](https://github.com/ckessler2/ckessler2.github.io).
 
 ## Licence and citation
 
