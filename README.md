@@ -2,8 +2,6 @@
 
 A web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and the
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou) verifier, in one Docker image.
-Write a specification in your browser, verify it, and read the results; everything runs on your
-own computer.
 
 ![The vehicle_web_gui editor: a Vehicle specification beside its verdicts (one property proved, one with a counterexample) and the counterexample's query graph](screenshot.png)
 
@@ -13,10 +11,9 @@ own computer.
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) on Windows
    (keep the WSL 2 option; on WSL errors run `wsl --update`),
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) on Mac, or
-   [Docker Engine](https://docs.docker.com/engine/install/) on Linux (check it with
-   `docker run hello-world`; if that needs `sudo`, put `sudo` before `docker` below). Docker
-   Desktop must be running whenever you start vehicle_web_gui.
-2. Run this in a terminal (PowerShell on Windows):
+   [Docker Engine](https://docs.docker.com/engine/install/) on Linux. Docker
+   Desktop must (?) be running whenever you start vehicle_web_gui.
+2. Run this command in a terminal (PowerShell on Windows):
 
    ```bash
    docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui
@@ -27,11 +24,11 @@ own computer.
    each start, valid until vehicle_web_gui stops.
 4. Close the tab to stop it (within 10 s; a reload keeps it running).
 
-Options, each a change to that command:
+### Options
 
 - **Your folder:** to open and save files in the folder you run the command from, see
   [Your folder](#your-folder).
-- **Open the browser by itself:** add the end below for your system. It prints Docker's output
+- **Auto-open browser window:** add the end below for your system. It prints Docker's output
   as before and opens the link when it appears.
   - Linux: `| while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) (xdg-open "$l" >/dev/null 2>&1 &);; esac; done`
   - Mac: `| while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) open "$l";; esac; done`
@@ -41,38 +38,28 @@ Options, each a change to that command:
 
 ## Why vehicle_web_gui
 
-Vehicle installs with pip, but its verifier, Marabou, does not install everywhere: its Python
-package has builds only for x86 Linux and Intel Macs, on Python 3.8–3.11. So Vehicle cannot
+Vehicle installs with pip, but Marabou doesn't install everywhere easily. So Vehicle cannot
 verify on Windows, on Apple Silicon or with a recent Python without extra work. vehicle_web_gui
 puts Vehicle and Marabou in one Docker image that runs anywhere Docker does, and adds an editor in
-your browser. Vehicle's own graphical interface, [vehicle_gui](https://pypi.org/project/vehicle-gui/),
-is a desktop app; in December 2026 its release 0.3.1 did not start with Vehicle 0.30.
+your browser. Vehicle has its own graphical interface [vehicle_gui](https://pypi.org/project/vehicle-gui/)
+as a desktop app, but it is not up to date.
 
 ## Features
 
 - **Editor:** write, open or start a new `.vcl` file, or pick one of 15 examples (14 from the
   Vehicle tutorial; see [Examples](#examples)).
-- **Inputs:** the networks, datasets and parameters the specification declares.
+- **Inputs:** the networks, datasets and specification parameters.
 - **Your folder** (optional): open specifications, networks and datasets from a folder on your
   computer, and save there.
 - **Results:** one row per property, a progress bar, and Vehicle's full output.
-- **Counterexamples:** the values that break a property; image-shaped ones also as a picture.
+- **Counterexamples:** the values that break a property (includes image renderer).
 - **Queries:** Compile shows each property's queries as a graph, with each query's text; after
   Verify the graph shows each answer.
 - **Training** (optional, a larger image): change a network's weights so that a property holds
-  more often, then verify the result. Networks ▾ keeps every version, to compare.
+  more often, then verify the result. Networks ▾ keeps every version for comparison.
 - **Run records:** versions, input hashes, verdicts and a command that repeats the run.
 - **Scripts and CI:** the same image verifies from the command line, with an exit code for the
   verdict and, if you ask, a JSON summary.
-
-## Using it
-
-1. Start it (see [Quick start](#quick-start)) and open the link it prints.
-2. Write a `.vcl` specification, or pick an example under **Open**.
-3. Give each `@network`, `@dataset` and `@parameter` its input in the toolbar.
-4. Choose the properties and the time limit. Press **Verify**, or **Compile** to see the queries
-   only (or **Train**, in the training image). **Cancel** stops a run.
-5. Close the tab to stop vehicle_web_gui.
 
 ## Reading the results
 
