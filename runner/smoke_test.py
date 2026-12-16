@@ -1,6 +1,6 @@
 """Smoke test for the runner image: python3 smoke_test.py IMAGE
 
-Starts the image the way Get started tells users to (hardened, port on 127.0.0.1 only), reads
+Starts the image the way the README tells users to (hardened, port on 127.0.0.1 only), reads
 the key from the link it prints, then checks the example verification, the page, the request
 checks, your-folder mode (-v …:/work), the command-line mode,
 and that the app stops itself. The daily image build publishes an image only if this passes.
@@ -314,7 +314,7 @@ try:
     name = start("VEHICLE_WEB_GUI_IDLE_TIMEOUT=5")
     check("runner stops when the page goes quiet", wait_for_exit(name, 30), logs(name))
 
-    # Your folder, mounted at /work (as Get started's "Use this folder" does; on Linux with your
+    # Your folder, mounted at /work (as the README's "Your folder" command does; on Linux with your
     # user id, so saved files are yours).
     work = tempfile.mkdtemp(prefix="vehicle-web-gui-work-")
     outside = tempfile.mkdtemp(prefix="vehicle-web-gui-outside-")
@@ -356,7 +356,7 @@ try:
 
         # Command-line mode: the image runs the command it is given, here Vehicle on the folder.
         # Vehicle writes a compiled copy (spec.vclo) beside the specification, so the folder is
-        # writable, and on Linux the container runs as your user (as Get started says).
+        # writable, and on Linux the container runs as your user (as the README says).
         cli = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{work}:/work", "-w", "/work",
                               "--user", f"{os.getuid()}:{os.getgid()}", IMAGE, "vehicle", "verify", "--specification", "spec.vcl", "--network", "f:nets/model.onnx",
                               "--solver", "Marabou"], capture_output=True, text=True, timeout=300)

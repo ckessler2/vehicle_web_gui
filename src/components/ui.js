@@ -51,16 +51,20 @@ export function popover(button, panelContent, { className = "", align = "start" 
 }
 
 /**
- * ⓘ help: a definition or "why" in one or two sentences, with an optional link to the Method page.
- * Usage: label.append(" ", info("L∞ radius: every input may move by at most ε.", "#/verify-method"))
+ * ⓘ help: a definition or "why" in one or two sentences, with an optional link (to the README).
+ * Usage: label.append(" ", info("L∞ radius: every input may move by at most ε.", url))
  */
-export function info(text, href = null, linkText = "More on the Method page") {
+export function info(text, href = null, linkText = "More in the README") {
   const button = el("button", "info-button", "i");
   button.setAttribute("aria-label", "More information");
   const parts = [el("p", "", text)];
   if (href) {
     const a = el("a", "inline-link", `${linkText} →`);
     a.href = href;
+    if (/^https?:/.test(href)) {
+      a.target = "_blank"; // leave the app open
+      a.rel = "noopener noreferrer";
+    }
     parts.push(a);
   }
   return popover(button, parts, { className: "info" });

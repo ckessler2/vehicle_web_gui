@@ -1,37 +1,21 @@
 import { renderTabs } from "../components/nav.js";
 import { el } from "../components/ui.js";
 import { renderVehiclePage } from "../pages/vehicle-page.js";
-import { renderVehicleMethodPage } from "../pages/vehicle-method-page.js";
+import { REPO } from "../vehicle/command.js";
 
-// The app (served by the Docker container) has two tabs, Editor and About; the public site has Get
-// started and About.
-const IN_APP = document.documentElement.dataset.app === "1";
+// One tab, the editor; About is the README on GitHub, which replaced the About tab (owner,
+// 2026-12-16), so the guide is the same wherever it is read.
 export const APP_NAME = "vehicle_web_gui";
 
-// Tabs, in nav order, grouped by tool. The group is shown as a label in the nav.
-const routes = IN_APP
-  ? {
-      verify: { group: APP_NAME, label: "Editor", render: renderVehiclePage },
-      "verify-method": { group: APP_NAME, label: "About", render: renderVehicleMethodPage },
-    }
-  : {
-      verify: { group: APP_NAME, label: "Get started", render: renderVehiclePage },
-      "verify-method": { group: APP_NAME, label: "About", render: renderVehicleMethodPage },
-    };
+const routes = {
+  verify: { group: APP_NAME, label: "Editor", render: renderVehiclePage },
+};
 
 // Earlier tab names, so old links keep working.
-const aliases = {
-  vehicle: "verify",
-  "vehicle-method": "verify-method",
-};
+const aliases = { vehicle: "verify" };
 
 const DEFAULT_ROUTE = "verify";
-
-// Browser and search titles (30–60 characters).
-const TITLES = {
-  verify: "vehicle_web_gui: web interface for Vehicle and Marabou, in Docker",
-  "verify-method": "About vehicle_web_gui: Vehicle and Marabou in Docker",
-};
+const TITLE = "vehicle_web_gui: web interface for Vehicle and Marabou, in Docker";
 
 function resolveRoute() {
   const key = window.location.hash.replace(/^#\/?/, "").split("?")[0] || DEFAULT_ROUTE;
@@ -63,8 +47,6 @@ function displayToggles(appState, state, render) {
   return box;
 }
 
-const REPO = "https://github.com/ckessler2/ckessler2.github.io";
-
 function footer() {
   const node = el("footer", "site-footer");
   const link = (text, href) => {
@@ -79,9 +61,7 @@ function footer() {
     " and Marabou, running in Docker, by Colin Kessler (",
     link("Homepage", "https://colinkessler.space/"),
     ") · ",
-    link("Source", `${REPO}/tree/main/vehicle_web_gui`),
-    " · ",
-    Object.assign(link("Preview", "https://browsercode.io/github/ckessler2/ckessler2.github.io"), { title: "Newest version from GitHub, running in your browser (BrowserCode)" }),
+    link("Source", REPO),
   );
   return node;
 }
@@ -106,12 +86,12 @@ export function createRouter(root, state) {
       /* storage unavailable: the settings last for this visit */
     }
     root.replaceChildren();
-    document.title = TITLES[activeRoute]; // the same in the app and on the site
+    document.title = TITLE;
 
     const shell = el("div", "site-shell");
     const header = el("header", "site-header");
     const bar = el("div", "header-bar");
-    // The logo is every page's main heading: its alt text is the name (About has no title of its own).
+    // The logo is every page's main heading: its alt text is the name (the page has no title of its own).
     const logo = el("img", "page-image");
     logo.src = "logo.png";
     logo.alt = APP_NAME;
@@ -122,6 +102,9 @@ export function createRouter(root, state) {
     brand.append(title);
     // The tabs sit in the bar beside the logo; the description is in the footer (owner, 2026-12-10, as FFPsim).
     const tabs = renderTabs(Object.entries(routes).map(([key, route]) => [key, route.label]), activeRoute);
+    const about = el("a", "subtab", "About ↗");
+    Object.assign(about, { href: REPO, target: "_blank", rel: "noopener noreferrer" });
+    tabs.append(about);
     bar.append(tabs, el("span", "header-spacer"), displayToggles(appState, state, render));
     header.append(brand, bar);
     barSize.disconnect();

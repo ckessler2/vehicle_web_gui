@@ -24,13 +24,13 @@ COPY --chmod=755 runner/vehicle-web-gui-verify /usr/local/bin/vehicle-web-gui-ve
 # Its name before the rename to vehicle_web_gui (2026-12-04), so older run records still work.
 RUN ln -s vehicle-web-gui-verify /usr/local/bin/easynnv-verify
 # The page, served at http://127.0.0.1:8765/ (see server.py, serve_site).
-COPY index.html site.css style.css screenshot.png logo.png /app/site/
+COPY index.html site.css style.css logo.png /app/site/
 COPY css /app/site/css
 COPY fonts /app/site/fonts
 COPY src /app/site/src
 COPY runner/example /app/site/runner/example
 
-LABEL org.opencontainers.image.source="https://github.com/ckessler2/ckessler2.github.io" \
+LABEL org.opencontainers.image.source="https://github.com/ckessler2/vehicle_web_gui" \
       org.opencontainers.image.description="vehicle_web_gui: Vehicle and a verifier with their own web page, in one container" \
       org.opencontainers.image.licenses="MIT"
 

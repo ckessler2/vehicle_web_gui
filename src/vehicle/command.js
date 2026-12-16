@@ -1,9 +1,13 @@
-// The commands that start vehicle_web_gui, use it from scripts, and remove it (Get started, the About
-// page and the app's restart hint). Kept free of browser APIs so the unit tests can load it.
+// The commands that start vehicle_web_gui, use it from scripts, and remove it (the README gives the
+// same commands; the app uses them in its restart hint). Kept free of browser APIs so the unit tests
+// can load it.
 
 export const IMAGE = "ghcr.io/ckessler2/vehicle-web-gui";
-/** Docker's label on every vehicle_web_gui image (the Dockerfile's LABEL), for removing them all. */
-export const IMAGE_LABEL = "org.opencontainers.image.source=https://github.com/ckessler2/ckessler2.github.io";
+export const REPO = "https://github.com/ckessler2/vehicle_web_gui";
+/** Docker's label on every vehicle_web_gui image (the Dockerfile's LABEL), for removing them all.
+ * Images built before the move to this repository (2026-12-16) carry the old one. */
+export const IMAGE_LABEL = `org.opencontainers.image.source=${REPO}`;
+const OLD_IMAGE_LABEL = "org.opencontainers.image.source=https://github.com/ckessler2/ckessler2.github.io";
 
 /**
  * The image at a tag: latest, a revision (2026-11-30-abc1234) or a Vehicle release (vehicle-0.30.0).
@@ -57,5 +61,5 @@ export function cliCommand({ os = "Linux", version = "latest", args = "--specifi
 /** The command that frees the disk space afterwards: every vehicle_web_gui image (any tag, old
  * versions, the training image) that no container uses, and nothing else. */
 export function removeCommands() {
-  return [`docker image prune -a -f --filter "label=${IMAGE_LABEL}"`];
+  return [IMAGE_LABEL, OLD_IMAGE_LABEL].map((label) => `docker image prune -a -f --filter "label=${label}"`);
 }

@@ -15,17 +15,16 @@ import {
   listFolder,
   readFolderFile,
   saveFolderFile,
+  REPO,
 } from "../vehicle/runner-client.js";
 import { displayText, verdictLabel } from "../vehicle/output.js";
 import { jobResults } from "../vehicle/results.js";
 import { EXAMPLES, EXAMPLE_GROUPS, TUTORIAL_COMMIT, TUTORIAL_REPO, fetchExample } from "../vehicle/examples.js";
-import { renderVerifyLanding } from "./verify-landing-page.js";
 import { highlightVehicle } from "../vehicle/highlight.js";
 import { queryGraph, MAX_DRAWN } from "../vehicle/query-graph.js";
 import { RENDERERS, renderersFor } from "../vehicle/renderers.js";
 
-// Editor tab in the app (served by the Docker container; on the public site this tab is the
-// landing page, verify-landing-page.js): a .vcl editor beside the result. The toolbar holds Open,
+// The app's page (served by the Docker container): a .vcl editor beside the result. The toolbar holds Open,
 // the specification's inputs, the properties, the time limit, Verify / Compile / Cancel and the
 // app's status.
 // Vehicle's events are read into one row per property; the raw text is under "Full output". With
@@ -33,12 +32,12 @@ import { RENDERERS, renderersFor } from "../vehicle/renderers.js";
 // Compile only writes the queries; "Queries" draws each property's queries as a graph.
 // Train (the train image only) lowers the chosen properties' loss; each trained network becomes a
 // new version under Networks ▾, which keeps every version and its last Verify result.
-// Marabou's own options are for the command-line mode (About, Scripts and CI).
+// Marabou's own options are for the command-line mode (README, Scripts and CI).
 //
 // Typing never redraws the editor: runner events, streamed output and edits update the toolbar
 // and the result pane in place (current.refresh), so the editor keeps focus and selection.
 
-const METHOD = "#/verify-method";
+const METHOD = `${REPO}#reading-the-results`; // the README, which replaced the About tab
 
 const form = {
   specification: "",
@@ -906,7 +905,14 @@ function renderOutputPane(pane) {
 // ---- page -------------------------------------------------------------------------------------
 
 export function renderVehiclePage() {
-  if (!IN_APP) return renderVerifyLanding();
+  if (!IN_APP) {
+    // Opened as a plain file, not from the container: say how to start it.
+    const note = el("p", "page-flow");
+    const a = el("a", "inline-link", "the README");
+    a.href = REPO;
+    note.append("This page runs inside vehicle_web_gui's Docker image. To start it, see ", a, ".");
+    return note;
+  }
   if (!form.exampleLoaded && !form.specification) loadExample();
 
   const page = el("section", "page-flow vw-page");

@@ -5,8 +5,9 @@
 
 import { el, button, hint, info } from "../components/ui.js";
 import { downloadTextFile } from "../components/download.js";
+import { REPO } from "./command.js";
 
-const METHOD = "#/verify-method";
+const METHOD = `${REPO}#training`; // the README
 const LOGICS = ["Vehicle", "DL2"];
 const short = (x) => (Math.abs(x) >= 1000 || (x !== 0 && Math.abs(x) < 0.001) ? x.toExponential(2) : String(Number(x.toPrecision(3))));
 

@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Kessler
     given-names: Colin
-repository-code: "https://github.com/ckessler2/ckessler2.github.io/tree/main/vehicle_web_gui"
-url: "https://colinkessler.space/vehicle_web_gui/"
+repository-code: "https://github.com/ckessler2/vehicle_web_gui"
+url: "https://github.com/ckessler2/vehicle_web_gui"
 license: MIT
-version: "2026.12.04"
-date-released: "2026-12-04"
+version: "2026.12.16"
+date-released: "2026-12-16"

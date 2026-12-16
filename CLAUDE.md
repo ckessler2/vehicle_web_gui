@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+## About
+
+vehicle_web_gui is a web frontend for [Vehicle](https://github.com/vehicle-lang/vehicle) and
+Marabou, run as one Docker image (`ghcr.io/ckessler2/vehicle-web-gui`, rebuilt daily by
+`.github/workflows/runner-image.yml`). The container serves the page and runs Vehicle and Marabou,
+like JupyterLab. `README.md` is the landing page and user guide; colinkessler.space shows it at
+`readme.html?repo=vehicle_web_gui`. `STATE.md` has the security model, CI, hard-won facts and the
+backlog.
+
+**History:** formerly "Verify", then easyNNV; lived in `vehicle_web_gui/` of
+`ckessler2/ckessler2.github.io` until 2026-12-16 (its 30 commits were moved here with
+`git subtree split`). Older decisions are in that repository's LOG.md.
+
+**People:** Colin Kessler (owner). Claude sessions work on branches named `claude/…`.
+
+**Owner's preferences** (don't re-open these):
+
+- **A thin wrapper:** as little code as possible.
+- **Always the newest tools:** Vehicle, Marabou and the image are unpinned and rebuilt daily.
+  Reproducibility comes from revision tags (`vehicle-X.Y.Z`) and run records.
+- **Minimal UI with details on demand:** ⓘ popovers and disclosures; short, plain text.
+- **Names:** image `vehicle-web-gui`, CLI `vehicle-web-gui-verify`. Internal route key stays
+  `verify`. The workflow also publishes the old image name `easynnv-runner`, and the image keeps
+  `easynnv-verify` as an alias, so old commands and run records work; drop them later.
+- **Later, only when asked:** a GPU training image, and VNNLIB verifiers.
+- **The app lives and dies with its tab:** beacon on close, heartbeat every 5 s, 120 s idle stop,
+  Stop button.
+- **Accepted, documented security limits:** no cooldown on new releases; outbound network allowed
+  from the container.
+- **Licence:** MIT, chosen by Claude; confirm with the owner if it comes up.
+- **Honest status:** "Not actively maintained"; every claim in the README must hold without
+  maintenance.
+
+**Conventions:**
+
+- **Git:** finished, tested work goes to `main`. Keep model names out of commits and code; end
+  commits with the attribution trailer from the session's instructions.
+- **Look:** `site.css` and `fonts/` are copies of colinkessler.space's (Inter, colour tokens, header,
+  tabs). They no longer sync automatically; copy them over again if the site's look changes.
+- **Before reporting:** `npm test`, the smoke test, and a browser check at 1280 px and 375 px.
+- **Commands:**
+  - `npm test` (18 tests, no dependencies).
+  - `docker build --platform linux/amd64 --target marabou -f runner/Dockerfile -t
+    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (63 checks;
+    68 on `--target train`), `node runner/check_parser.mjs <events file>`
+    (`VEHICLE_WEB_GUI_SMOKE_OUTPUT`), and `node runner/tutorial_test.mjs vehicle-web-gui:test`
+    (every example, about 7 min, port 8765; `--training` for the training rounds).
+  - **Releasing a version:** the version and date live in `CITATION.cff`.
+- **Cloud sandbox notes:** start Docker with `(dockerd > /tmp/dockerd.log 2>&1 &)`; pip inside
+  `docker build` needs the proxy CA (re-tag a local `python:3.11-slim` with it added; never change
+  the real Dockerfile for this); Playwright is preinstalled. Vehicle sources for reference: clone
+  vehicle-lang/vehicle. The training image needs download.pytorch.org and download-r2.pytorch.org.
+
+## Current state
+
+- Moved to its own repository (2026-12-16, owner). The README replaced the site's Get started and
+  About pages; the app has one tab, Editor, and "About ↗" links to the README. Code and
+  config without `.md` files: 7,950 → 6,724 lines.
+- Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
+  by both the new and the old label.
+- Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
+- **Waiting on the owner:** give this repository write access to the GHCR packages
+  `vehicle-web-gui` and `easynnv-runner` (package settings, Manage Actions access); until then the
+  daily build can't publish. macOS (Apple Silicon) testing; contacting the Vehicle team.
+- Key files: `runner/server.py`, `runner/vehicle-web-gui-verify`, `runner/Dockerfile`,
+  `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,
+  `src/pages/vehicle-page.js`, `STATE.md`.
