@@ -44,8 +44,8 @@ backlog.
 - **Commands:**
   - `npm test` (18 tests, no dependencies).
   - `docker build --platform linux/amd64 --target marabou -f runner/Dockerfile -t
-    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (64 checks;
-    69 on `--target train`), `node runner/check_parser.mjs <events file>`
+    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (65 checks;
+    70 on `--target train`), `node runner/check_parser.mjs <events file>`
     (`VEHICLE_WEB_GUI_SMOKE_OUTPUT`), and `node runner/tutorial_test.mjs vehicle-web-gui:test`
     (every example, about 7 min, port 8765; `--training` for the training rounds).
   - **Releasing a version:** the version and date live in `CITATION.cff`.

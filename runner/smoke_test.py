@@ -205,6 +205,10 @@ try:
                 for e in events if e["type"] == "vehicle" and e["event"]["tag"] == "PropertyFinish"}
     plan_keys = {e["property"] for e in events if e["type"] == "plan"}
     check("dataset elements: verdicts", verdicts == {"nearPoints!0": True, "nearPoints!1": False}, body[-3000:])
+    # Vehicle names an element's counterexample folder with "!" (nearPoints!1-assignments), unlike its
+    # plan files (nearPoints-1); the page looks values up by the printed key.
+    check("dataset elements: the counterexample has the printed key",
+          {e["property"] for e in events if e["type"] == "assignments"} == {"nearPoints!1"}, body[-3000:])
     status, body = request("/verify", {
         "specification": open(os.path.join(HERE, "example", "points.vcl")).read(),
         "networks": {"f": {"data": data("model.onnx")}},
