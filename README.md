@@ -27,37 +27,28 @@ graphical interface, but it is not up to date.
 ## Options
 
 - **Your folder:** add `-v "${PWD}:/work"` before the image name to open and save files in the
-  folder you run the command from. On Linux also add `--user "$(id -u):$(id -g)"`, so saved files
-  are yours. The container can read and write that folder, so use one that holds only your
-  verification files.
+  folder you run the command from (on Linux also `--user "$(id -u):$(id -g)"`, so saved files
+  are yours). Use a folder with only your verification files.
 - **Training:** end the image name with `:train`; see [Training](#training).
 - **Offline:** drop `--pull=always` to start the image you already have.
-- **Open the browser by itself:** add this to the end of the command.
-  - Linux: `| while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) (xdg-open "$l" >/dev/null 2>&1 &);; esac; done`
-  - Mac: `| while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) open "$l";; esac; done`
-  - Windows (PowerShell): `| ForEach-Object { $_; if ($_ -match '^\s*(http://\S+)') { Start-Process $Matches[1] } }`
 
 ## Examples
 
 **Open** lists the specifications of the [Vehicle tutorial](https://vehicle-lang.github.io/tutorial/)
 that Marabou can verify, plus a tiny built-in network. Times are with the default 2 CPUs and 4 GB.
 
-| Chapter | Example | Result |
-| --- | --- | --- |
-| 2 | ACAS Xu property 3, network 1_7 | counterexample, seconds |
-| 2 | Iris classifier, sample answers to exercise 4 (properties 1–6) | 1 of 6 holds, seconds |
-| 3 | MNIST robustness, 2 images, ε = 0.005 | both robust, ~40 s |
-| 3 | Strong classification robustness (exercise 4) | both robust, ~5 s |
-| 3 | Fashion-MNIST robustness, first 10 images (exercise 7) | all robust, ~50 s |
-| 3 | Robustness over the box around 5 inputs (exercise 5 sample) | counterexample, seconds |
-| 4 | ACAS Xu 1_8 before / after property-driven training, properties 1, 3, 4, 9 | 1 / 4 of 4 hold, 6 s / 20 s |
-| 4 | Fashion-MNIST before / after property-driven training, first 10 images, ε = 0.02 | 6 / 8 of 10 robust, ~2 / ~3 min |
-| 5 | Wind controller; with records (exercise 3); centred stability (exercise 4); with parameters (challenge) | all proved, seconds |
+| Example | Result |
+| --- | --- |
+| ACAS Xu property 3, network 1_7 | counterexample, seconds |
+| Iris classifier, sample answers to exercise 4 (properties 1–6) | 1 of 6 holds, seconds |
+| MNIST robustness, 2 images, ε = 0.005 | both robust, ~40 s |
+| Strong classification robustness (exercise 4) | both robust, ~5 s |
+| Fashion-MNIST robustness, first 10 images (exercise 7) | all robust, ~50 s |
+| Robustness over the box around 5 inputs (exercise 5 sample) | counterexample, seconds |
+| Before / after property-driven training: ACAS Xu 1_8 (properties 1, 3, 4, 9); Fashion-MNIST, first 10 images, ε = 0.02 | 1 → 4 of 4 hold; 6 → 8 of 10 robust, up to ~3 min |
+| Wind controller; with records (exercise 3); centred stability (exercise 4); with parameters (challenge) | all proved, seconds |
 
-Left out because Marabou or Vehicle cannot run them: standard and Euclidean robustness (chapter
-3, exercises 5 and 6), the compiler-bug reproducers, `spec2.vcl`, Iris property 0, the incomplete
-exercises, and chapter 6 (a separate 5 GB download). Chapters 3 and 4 use the first 10 of their 50
-images, since all 50 need about 8 GB.
+Some tutorial exercises are left out because Marabou or Vehicle can't run them.
 
 ## Reading the results
 
@@ -67,15 +58,13 @@ images, since all 50 need about 8 GB.
 | ✗ counterexample | Inputs that break the property; open the row to see them. |
 | ⏱ timeout | Undecided within the time limit. |
 | ? unknown | Marabou could not decide, or reported an error; the row says which. |
-| ○ pending · – not checked | Not reported yet; or the run stopped before this property. |
 
 - **≤ badge:** Marabou has no strict inequalities, so Vehicle relaxes `x < y` to `x ≤ y`. A
   counterexample may then lie exactly on the boundary.
 - **Datasets:** a property over a dataset is one row, e.g. "robust: 41 proved · 2 counterexamples".
-- **Queries:** Vehicle turns each property into queries for Marabou; the progress bar counts them.
-  In the graph, a green box supports the property and a red one breaks it.
-- **Pictures:** 2-D values (or ones with 1 or 3 colour channels) are drawn as pictures: grey from
-  0 to 1, or red and blue for positive and negative. Switch to Values for the numbers.
+- **Queries:** the progress bar counts Marabou queries; in the graph, green supports and red breaks
+  the property.
+- **Pictures:** 2-D values are drawn as pictures; Values shows the numbers.
 - **Errors:** Vehicle's errors replace the rows; Full output keeps everything.
 - **Run record** (under Full output): the specification, input hashes, versions, verdicts and a
   `docker run` command that repeats the run with the same image.
@@ -92,9 +81,7 @@ verify again.
 - **Result:** a new version under **Networks ▾**, chosen for Verify. Every version is kept with
   its last result, to compare, download or save to your folder.
 - **Limits:** small networks and datasets, no GPU. Only the property's loss is used, so accuracy
-  can drop. Common ONNX operations only (Gemm, MatMul, Conv, Relu, Reshape and similar). In
-  Vehicle 0.30.0, `=>` between index comparisons (such as `j != label => …`) gives a loss that is
-  always 0.
+  can drop. Common ONNX layers only.
 
 ## Scripts and CI
 
@@ -119,27 +106,10 @@ docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -
 
 ### JSON summary
 
-Add `--json`: stdout is then one JSON object (the usual lines go to stderr). Add `--cache out` to
-keep counterexamples as files in `out/`.
-
-```json
-{
-  "result": "fails",
-  "exitCode": 1,
-  "held": 1,
-  "failed": 1,
-  "properties": [
-    { "name": "belowTwoAndAHalf", "verdict": "holds", "errors": [] },
-    { "name": "belowOneAndAHalf", "verdict": "fails", "errors": [], "counterexample": "out/belowOneAndAHalf-assignments" }
-  ],
-  "errors": [],
-  "vehicle": "0.30.0",
-  "image": "2026-12-16-abc1234"
-}
-```
-
-`verdict` is `holds`, `fails`, `timeout` or `unknown`; `result` is `holds`, `fails` or `error`.
-A property over a dataset or tensor has one entry per element, named like `robust!3`.
+Add `--json` for one JSON object on stdout: `result` (`holds`, `fails` or `error`), `exitCode`,
+`held`, `failed`, `errors`, `vehicle`, `image`, and `properties`, each with `name`, `verdict`
+(`holds`, `fails`, `timeout` or `unknown`), `errors` and, with `--cache out`, the `counterexample`
+folder (IDX files, one per variable). A dataset property has one entry per element, like `robust!3`.
 
 ### From Python
 
@@ -148,29 +118,9 @@ import json, os, subprocess
 
 IMAGE = "ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91"  # pinned, so results don't change by themselves
 USER = ["--user", f"{os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []  # not on Windows
-
-def verify(*args):
-    """Runs vehicle-web-gui-verify in this folder and returns its JSON summary."""
-    command = ["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{os.getcwd()}:/work", "-w", "/work",
-               *USER, IMAGE, "vehicle-web-gui-verify", "--json", *args]
-    return json.loads(subprocess.run(command, capture_output=True, text=True, check=False).stdout)
-
-report = verify("--specification", "spec.vcl", "--network", "f:model.onnx", "--solver", "Marabou", "--cache", "out")
-for p in report["properties"]:
-    print(p["name"], p["verdict"])
-```
-
-Counterexamples are IDX files, one per variable, in the folder `counterexample` names.
-
-### Many runs, one container
-
-To skip the start-up for each run, start one container, run each check in it, then remove it.
-Several can run at once; give each its own `--cpus` and `--memory`.
-
-```bash
-docker run -d --name vwg --init --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91 sleep infinity
-docker exec vwg vehicle-web-gui-verify --json --specification spec.vcl --network f:model.onnx --solver Marabou
-docker rm -f vwg
+command = ["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{os.getcwd()}:/work", "-w", "/work", *USER,
+           IMAGE, "vehicle-web-gui-verify", "--json", "--specification", "spec.vcl", "--network", "f:model.onnx", "--solver", "Marabou"]
+report = json.loads(subprocess.run(command, capture_output=True, text=True).stdout)
 ```
 
 ### GitHub Actions
@@ -199,14 +149,11 @@ A failing property fails the step:
 
 ## Removing it
 
-Docker keeps the image (and old versions after updates) so the next start is quick. This removes
-every vehicle_web_gui image and nothing else:
-
 ```bash
 docker image prune -a -f --filter "label=org.opencontainers.image.source=https://github.com/ckessler2/vehicle_web_gui"
 ```
 
-Images from before December 2026 carry an older label; remove those with
+Images from before December 2026 need
 `docker rmi $(docker images ghcr.io/ckessler2/vehicle-web-gui --format "{{.Repository}}:{{.Tag}}")`.
 
 ## How it works
@@ -226,29 +173,21 @@ Images from before December 2026 carry an older label; remove those with
 
 ## Security
 
-- **Your computer only:** it listens on 127.0.0.1. Keep `-p 127.0.0.1:8765:8765`; `-p 8765:8765`
-  would let other machines on your network reach it (they would still need the key).
-- **Key:** made at each start and printed in the link; requests without it are refused. The
-  server keeps only its SHA-256; the page keeps it in the tab's sessionStorage.
-- **Other websites:** any page can send requests to localhost, so each request is checked first:
-  same origin only (no CORS), Host header checked against DNS rebinding, JSON jobs only, repeated
-  headers and chunked bodies refused, at most 32 connections.
-- **Untrusted files:** the container is the wall: unprivileged user, read-only filesystem, no Linux
-  privileges, capped resources, no folder unless you add one. The server builds every command
-  itself, without a shell, and keeps folder paths inside `/work`. ONNX without external data,
-  datasets only as IDX, 200 MB per run, one run at a time; output is shown as text, never HTML.
+- **Your computer only:** it listens on 127.0.0.1, and only pages holding the key printed in the
+  link (new at each start) can use it; other websites are refused.
+- **A locked-down container:** files you verify are parsed inside an unprivileged, read-only
+  container with no Linux privileges, capped resources and no folder unless you add one. Details
+  are in [STATE.md](STATE.md).
 - **Accepted limits:** the container may connect to the internet (Docker's default). New Vehicle
   and Marabou releases arrive within a day, after automated tests only; pin a tag to wait. The key
-  is visible to anyone who can read the terminal or Docker's logs, who can already control Docker.
-
-## Reference
+  is visible to anyone who can read the terminal or Docker's logs.
 
 | Part of the start command | What it does |
 | --- | --- |
 | `--pull=always` | Fetch the latest published image (omit to start offline). |
 | `--platform=linux/amd64` | The image is x86; other machines emulate it. |
 | `--init` `--rm` | Clean up processes; delete the container when it stops. |
-| `-p 127.0.0.1:8765:8765` | Only your machine can connect. |
+| `-p 127.0.0.1:8765:8765` | Only your machine can connect (`-p 8765:8765` would open it to your network). |
 | `--read-only` `--tmpfs …` `--cap-drop=ALL` `--security-opt=no-new-privileges` | No writes outside `/tmp`, no privileges. |
 | `--memory` `--cpus` `--pids-limit` | Resource caps. |
 | `-e VEHICLE_WEB_GUI_HOST_PORT=…` | Only with another host port (e.g. `-p 127.0.0.1:9000:8765`). |
@@ -256,17 +195,9 @@ Images from before December 2026 carry an older label; remove those with
 
 ## Developing
 
-| Path | What it is |
-| --- | --- |
-| `index.html`, `src/`, `style.css`, `fonts/`, `logo.png` | The page (plain JavaScript, no libraries, no build step). |
-| `runner/server.py` | The HTTP server (standard library only). |
-| `runner/Dockerfile` | `python:3.11-slim` plus the newest `vehicle-lang` and `maraboupy`; target `train` adds CPU PyTorch and `runner/train.py`. |
-| `runner/vehicle-web-gui-verify` | The command-line mode. |
-| `runner/smoke_test.py` | Starts the image hardened and checks verification, the page, the request rules, your folder, the command-line mode and that the app stops itself. |
-| `runner/tutorial_test.mjs` | Runs every example under Open and checks its verdicts. |
-| `runner/check_parser.mjs` | Runs the page's output parser on real Vehicle output. |
-| `src/vehicle/examples.js` | The examples under Open, and the tutorial commit they are fetched from. |
-| `.github/workflows/runner-image.yml` | The daily build: newest packages, all the tests, then publishes if they pass and something changed. A failed scheduled build opens an issue. |
+The page is plain JavaScript with no build step (`index.html`, `src/`, `style.css`); the server is
+`runner/server.py` and the image `runner/Dockerfile`. [STATE.md](STATE.md) has the design, the
+security model, CI and the backlog.
 
 Build and test locally (needs Docker and Node; the tutorial test takes about 7 minutes):
 
