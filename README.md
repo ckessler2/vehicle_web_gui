@@ -158,17 +158,7 @@ for p in report["properties"]:
     print(p["name"], p["verdict"])
 ```
 
-Counterexamples are IDX files, one per variable, in the folder `counterexample` names:
-
-```python
-import numpy as np
-
-def read_idx(path):
-    data = open(path, "rb").read()
-    dtype = {0x08: ">u1", 0x09: ">i1", 0x0B: ">i2", 0x0C: ">i4", 0x0D: ">f4", 0x0E: ">f8"}[data[2]]
-    shape = np.frombuffer(data, ">u4", data[3], 4)
-    return np.frombuffer(data, dtype, offset=4 + 4 * data[3]).reshape(shape)
-```
+Counterexamples are IDX files, one per variable, in the folder `counterexample` names.
 
 ### Many runs, one container
 
@@ -261,13 +251,6 @@ Images from before December 2026 carry an older label; remove those with
 | `--memory` `--cpus` `--pids-limit` | Resource caps. |
 | `-e VEHICLE_WEB_GUI_HOST_PORT=…` | Only with another host port (e.g. `-p 127.0.0.1:9000:8765`). |
 | `-v "${PWD}:/work"` `--user …` | Only for your folder: the folder, and on Linux your user. |
-
-| Server endpoint | What it does |
-| --- | --- |
-| `GET /status` | Versions, limits, busy, whether a folder is mounted. Also the tabs' heartbeat. |
-| `POST /verify` | A JSON job; the reply streams Vehicle's events, query plans, counterexamples and the outcome. |
-| `GET /files` `GET /file` `PUT /file` | Your folder: list it, read a file, save a `.vcl` (5 MB at most) or a trained `.onnx`. |
-| `POST /shutdown` | A tab is closing (key and tab id as the body). |
 
 ## Developing
 
