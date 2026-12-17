@@ -60,7 +60,10 @@ backlog.
   About pages; the app has one tab, Editor, and "About ↗" links to the README. Code and
   config without `.md` files: 7,950 → 6,724 lines.
 - Trimmed (2026-12-16, owner): three stylesheets merged into `style.css`, italic font and old
-  `easynnv` names dropped, screenshot reduced to 256 colours (276 → 103 KB).
+  `easynnv` names dropped.
+- README shortened and reordered (2026-12-17, owner): intro, Why?, Quick start, Options,
+  Examples, Reading the results, Training, then the reference sections; Features section and
+  screenshot removed; troubleshooting is now "Known errors".
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
 - Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that
@@ -70,9 +73,9 @@ backlog.
 - CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
   `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
-- **Waiting on the owner:** give this repository write access to the GHCR packages
-  `vehicle-web-gui` (package settings, Manage Actions access); until then the
-  daily build can't publish. macOS (Apple Silicon) testing; contacting the Vehicle team.
+- Publishing works from this repository (2026-12-17): it has Write access to the GHCR package
+  `vehicle-web-gui`; run 50037263376 published `latest` and `train`.
+- **Waiting on the owner:** macOS (Apple Silicon) testing; contacting the Vehicle team.
 - Key files: `runner/server.py`, `runner/vehicle-web-gui-verify`, `runner/Dockerfile`,
   `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,
   `src/pages/vehicle-page.js`, `STATE.md`.
