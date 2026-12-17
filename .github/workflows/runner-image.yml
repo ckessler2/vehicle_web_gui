@@ -8,7 +8,8 @@
 #   papers that need one version that does not change.
 # The training image (PyTorch for the page's Train button) gets the same tags with -train added
 # (train for latest). It is built and published after the main image, so it never holds that back.
-# A failed scheduled build opens an issue.
+# A failed build or publish on main opens an issue. Each scheduled run also re-enables the workflow,
+# which is meant to stop GitHub's 60-day pause for repositories without activity.
 name: Runner image
 
 on:
@@ -24,7 +25,7 @@ on:
 permissions:
   contents: read
   packages: write
-  issues: write  # only to report a failed scheduled build
+  issues: write  # only to report a failed build
 
 env:
   IMAGE: ghcr.io/ckessler2/vehicle-web-gui
@@ -149,8 +150,8 @@ jobs:
           done
           echo "Published $IMAGE:$REVISION-train ($tag)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Report a failed scheduled build
-        if: failure() && github.event_name == 'schedule'
+      - name: Report a failed build
+        if: failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -158,5 +159,19 @@ jobs:
           title="Runner image build failed"
           if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
-              --body "The daily build of the vehicle_web_gui runner image failed: $RUN_URL. Users keep the last published image until it is fixed."
+              --body "A build of the vehicle_web_gui runner image failed (tests or publishing): $RUN_URL. Users keep the last published image until it is fixed."
           fi
+
+  # Its own job, so only this step can change workflows.
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the daily schedule enabled
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Re-enabling is meant to reset GitHub's 60-day inactivity timer (common practice, not
+        # documented by GitHub); a failure here must not fail anything.
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/runner-image.yml/enable" || true

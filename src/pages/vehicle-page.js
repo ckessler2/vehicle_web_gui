@@ -18,11 +18,11 @@ import {
   REPO,
 } from "../vehicle/runner-client.js";
 import { displayText, verdictLabel } from "../vehicle/output.js";
-import { jobResults } from "../vehicle/results.js";
+import { jobResults, parseIdx } from "../vehicle/results.js";
 import { EXAMPLES, EXAMPLE_GROUPS, TUTORIAL_COMMIT, TUTORIAL_REPO, fetchExample } from "../vehicle/examples.js";
 import { highlightVehicle } from "../vehicle/highlight.js";
 import { queryGraph, MAX_DRAWN } from "../vehicle/query-graph.js";
-import { RENDERERS, renderersFor } from "../vehicle/renderers.js";
+import { RENDERERS, renderersFor, imageShape, comparison } from "../vehicle/renderers.js";
 
 // The app's page (served by the Docker container): a .vcl editor beside the result. The toolbar holds Open,
 // the specification's inputs, the properties, the time limit, Verify / Compile / Cancel and the
@@ -46,6 +46,7 @@ const form = {
   datasets: {}, // name -> { fileName, bytes, extension }
   parameters: {}, // name -> text
   timeout: 600,
+  timeoutBefore: null, // the user's limit while an example's own limit is in force
   specPath: null, // where the specification was opened from or saved to, in your folder
   skip: new Set(), // declared properties not to verify (empty: verify all)
   train: { properties: [], epochs: 20, batch: 32, learningRate: 0.01, logic: "Vehicle" },
@@ -167,7 +168,7 @@ async function loadExample(example = EXAMPLES[0]) {
     form.parameters = loaded.parameters;
     const declared = declarations(loaded.specification).properties;
     form.skip = new Set(loaded.properties ? declared.filter((name) => !loaded.properties.includes(name)) : []);
-    if (loaded.timeout) form.timeout = loaded.timeout;
+    exampleTimeout(loaded.timeout);
   } catch (error) {
     form.error = `Could not load the example “${example.title}”: ${error.message}`;
   }
@@ -176,9 +177,21 @@ async function loadExample(example = EXAMPLES[0]) {
   current?.setSpec(form.specification);
 }
 
+/** An example's own time limit lasts while it is loaded; then the user's limit comes back. */
+function exampleTimeout(seconds) {
+  if (seconds) {
+    form.timeoutBefore ??= form.timeout;
+    form.timeout = seconds;
+  } else if (form.timeoutBefore != null) {
+    form.timeout = form.timeoutBefore;
+    form.timeoutBefore = null;
+  }
+}
+
 function newFile() {
   if (form.specification.trim() && !window.confirm("Start a new specification? Unsaved changes are lost.")) return;
   Object.assign(form, { specification: "", networks: {}, versions: {}, datasets: {}, parameters: {}, specPath: null, skip: new Set(), error: null, example: null });
+  exampleTimeout(null);
   current?.setSpec("");
 }
 
@@ -201,6 +214,7 @@ async function openFromFolder(path) {
     form.specification = new TextDecoder().decode(await readFolderFile(path));
     form.specPath = path;
     form.example = null;
+    exampleTimeout(null);
     form.error = null;
     folder.message = null;
   } catch (error) {
@@ -346,6 +360,7 @@ function buildToolbar() {
     form.specification = await file.text();
     form.specPath = null;
     form.example = null;
+    exampleTimeout(null);
     form.error = null;
     current?.setSpec(form.specification);
   });
@@ -391,6 +406,7 @@ function buildToolbar() {
   timeInput.addEventListener("change", () => {
     const max = runner.info?.maxTimeout ?? 3600;
     form.timeout = Math.max(1, Math.min(max, Math.trunc(Number(timeInput.value) || 600)));
+    form.timeoutBefore = null; // the user's own choice now
     update();
   });
   time.append(timeInput);
@@ -606,7 +622,10 @@ function groupRow(name, members, job, last) {
   if (cex) parts.push(plural(cex, "counterexample", "counterexamples"));
   if (falses - cex) parts.push(`${falses - cex} false`);
   if (open) parts.push(job.status === "running" ? "checking" : unfinished.label);
-  return { name, verdict, label: parts.join(" · "), values: [], children: members.filter((m) => m.verdict !== "proved"), falseCount: falses, cexCount: cex };
+  const indices = new Map(members.map((m) => [m, m.name.split("!").slice(1).map(Number)]));
+  const order = (a, b) => indices.get(a).reduce((d, x, i) => d || x - (indices.get(b)[i] ?? 0), 0);
+  const sorted = [...members].sort(order);
+  return { name, verdict, label: parts.join(" · "), values: [], members: sorted, children: sorted.filter((m) => m.verdict !== "proved"), falseCount: falses, cexCount: cex };
 }
 
 /** Declared properties in spec order, each replaced by what Vehicle reported for it. */
@@ -626,21 +645,90 @@ function mergeRows(declared, reported, job) {
   return rows.map((row) => ({ falseCount: row.verdict === "false" ? 1 : 0, cexCount: isCounterexample(row) ? 1 : 0, ...row }));
 }
 
+const rowLabel = (row) => row.label ?? (row.verdict === "pending" ? "pending" : verdictLabel(row));
+
+const MAX_CELLS = 1000;
+const elementName = (name) => name.replace(/^[^!]*/, "");
+
+/** One cell per dataset element, by verdict (not colour alone: see style.css), and what failed. */
+function elementGrid(members) {
+  const grid = el("div", "vw-grid");
+  const failed = members.filter((m) => m.verdict !== "proved").map((m) => elementName(m.name));
+  const shown = failed.length > 10 ? `${failed.slice(0, 10).join(" ")} and ${failed.length - 10} more` : failed.join(" ");
+  grid.setAttribute("role", "img");
+  grid.setAttribute("aria-label", `${members.length} elements${failed.length ? `; not proved: ${shown}` : ", all proved"}`);
+  for (const m of members.slice(0, MAX_CELLS)) grid.append(Object.assign(el("span", `vw-cell is-${m.verdict}`), { title: `${m.name}: ${rowLabel(m)}` }));
+  if (members.length > MAX_CELLS) grid.append(el("span", "vw-grid-more", `+${members.length - MAX_CELLS} more`));
+  const box = el("div", "vw-grid-box");
+  box.append(grid);
+  if (failed.length && failed.length <= 8) box.append(el("span", "vw-grid-failed", `not proved: ${failed.join(" ")}`));
+  return box;
+}
+
+const parsedDatasets = new WeakMap();
+
+/**
+ * The dataset entry a counterexample of robust!3 was found for: entry 3 of the one dataset whose
+ * entries have the counterexample's shape, as { values, source }; null if none or several match.
+ */
+function originalFor(rowName, value) {
+  const index = Number(/^[^!]+!(\d+)$/.exec(rowName)?.[1] ?? NaN);
+  if (!Number.isInteger(index) || !imageShape(value.dims ?? [])) return null;
+  const size = value.values.length;
+  const matches = Object.entries(lastRun?.job?.datasets ?? {}).filter(([, file]) => {
+    if (!parsedDatasets.has(file)) parsedDatasets.set(file, parseIdx(file.bytes));
+    const idx = parsedDatasets.get(file);
+    return idx && idx.dims.length === value.dims.length + 1 && idx.dims.slice(1).every((d, i) => d === value.dims[i]) && index < idx.dims[0];
+  });
+  if (matches.length !== 1) return null;
+  const [name, file] = matches[0];
+  return { values: parsedDatasets.get(file).values.subarray(index * size, (index + 1) * size), source: `${name} ! ${index}` };
+}
+
+/** A picture of a value, beside its dataset entry when one matches. */
+function drawPicture(rowName, value) {
+  const original = originalFor(rowName, value);
+  return (original && comparison(value, original.values, original.source)) ?? RENDERERS.picture.draw(value);
+}
+
+/** Small pictures of a closed row's counterexamples (up to 8 elements), with one key line. */
+function glance(row) {
+  if (view.expanded.get(row.name)) return null; // open: the rows below show them
+  const pictures = (r) => (r.values ?? []).filter((v) => imageShape(v.dims ?? []));
+  const items = (row.members ? row.children : [row]).filter((r) => pictures(r).length).slice(0, 8);
+  if (!items.length) return null;
+  const box = el("div", "vw-glance");
+  let key = null;
+  for (const r of items) {
+    for (const value of pictures(r)) {
+      const item = el("div", "vw-glance-item");
+      if (row.members) item.append(el("span", "vw-glance-name", elementName(r.name)));
+      const drawn = drawPicture(r.name, value);
+      key ??= drawn.dataset?.key ?? null;
+      item.append(drawn);
+      item.title = `${r.name}: ${drawn.dataset?.key ?? value.name}`;
+      box.append(item);
+    }
+  }
+  if (key) box.append(el("p", "vw-glance-key", key));
+  return box;
+}
+
 function renderRow(row) {
   const head = el("span", "vw-row-head");
-  const label = row.label ?? (row.verdict === "pending" ? "pending" : verdictLabel(row));
-  head.append(el("span", `vw-icon is-${row.verdict}`, ICONS[row.verdict] ?? "?"), el("span", "vw-row-name", row.name), el("span", "vw-row-label", `— ${label}`));
+  head.append(el("span", `vw-icon is-${row.verdict}`, ICONS[row.verdict] ?? "?"), el("span", "vw-row-name", row.name), el("span", "vw-row-label", `— ${rowLabel(row)}`));
+  const extras = [row.members?.length > 1 ? elementGrid(row.members) : null, glance(row)].filter(Boolean);
   const children = row.children ?? [];
   if (!row.values?.length && !children.length) {
     const div = el("div", `vw-row is-${row.verdict}`);
-    div.append(head);
+    div.append(head, ...extras);
     return div;
   }
   const details = el("details", `vw-row is-${row.verdict}`);
   details.open = view.expanded.get(row.name) ?? false;
   details.addEventListener("toggle", () => view.expanded.set(row.name, details.open));
   const summary = el("summary");
-  summary.append(head);
+  summary.append(head, ...extras);
   details.append(summary);
   for (const value of row.values ?? []) details.append(renderValue(row.name, value));
   if (children.length) {
@@ -669,7 +757,9 @@ function renderValue(property, value) {
     });
     box.append(pick);
   }
-  box.append(RENDERERS[chosen].draw(value));
+  const drawn = chosen === "picture" ? drawPicture(property, value) : RENDERERS[chosen].draw(value);
+  box.append(drawn);
+  if (drawn.dataset?.key) box.append(hint(drawn.dataset.key));
   return box;
 }
 

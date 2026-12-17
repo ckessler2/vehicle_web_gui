@@ -13,14 +13,18 @@ export function imageShape(dims) {
   return null;
 }
 
-/** Greyscale in [0, max(1, largest)]; blue-white-red around 0 if there are negative values (a perturbation). */
+/**
+ * Greyscale in [0, max(1, largest)]; blue-white-red around 0 if there are negative values (a
+ * perturbation). value.signed, if given, decides instead.
+ */
 function picture(value) {
   const shape = imageShape(value.dims);
   const { height, width, channels, channelsFirst } = shape;
   const v = value.values;
-  const low = v.reduce((a, b) => Math.min(a, b), Infinity);
-  const high = v.reduce((a, b) => Math.max(a, b), -Infinity);
-  const diverging = low < 0 && channels === 1;
+  const finite = Array.from(v).filter(Number.isFinite);
+  const low = finite.length ? finite.reduce((a, b) => Math.min(a, b)) : 0; // not Math.min(...): large images
+  const high = finite.length ? finite.reduce((a, b) => Math.max(a, b)) : 0;
+  const diverging = (value.signed ?? low < 0) && channels === 1;
   const scale = diverging ? Math.max(-low, high, 1e-12) : Math.max(1, high);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -64,6 +68,31 @@ function values(value) {
 }
 
 export const RENDERERS = { picture: { label: "Picture", draw: picture }, values: { label: "Values", draw: values } };
+
+/**
+ * A counterexample beside the dataset entry it was found for, or null if that would mislead (colour
+ * images, values that are not numbers). How the specification combines the two is not known here,
+ * so nothing is rebuilt: a perturbation (closer to zero than to the entry) is shown as it is, next
+ * to the entry; a whole input is shown with its difference from the entry. `source` says which entry.
+ */
+export function comparison(value, original, source) {
+  const v = value.values;
+  if (imageShape(value.dims)?.channels !== 1 || ![...v, ...original].every(Number.isFinite)) return null;
+  const norm = (f) => v.reduce((sum, _, i) => sum + f(i) ** 2, 0);
+  const perturbation = norm((i) => v[i]) < norm((i) => v[i] - original[i]);
+  const difference = perturbation ? v : v.map((x, i) => x - original[i]);
+  const largest = Number(difference.reduce((m, x) => Math.max(m, Math.abs(x)), 0).toPrecision(2));
+  const panels = perturbation
+    ? [[source, original, false], [value.name, v, true]]
+    : [[source, original, false], [value.name, v, false], ["difference", difference, true]];
+  const strip = document.createElement("div");
+  strip.className = "vw-compare";
+  for (const [name, values, signed] of panels) strip.append(picture({ name, dims: value.dims, values: Float64Array.from(values), signed }));
+  strip.dataset.key = perturbation
+    ? `Dataset entry · ${value.name} (red positive, blue negative; at most ${largest})`
+    : `Dataset entry · ${value.name} · difference (red higher, blue lower; at most ${largest})`;
+  return strip;
+}
 
 /** The renderers that suit a value, best first. */
 export const renderersFor = (value) => (imageShape(value.dims ?? []) ? ["picture", "values"] : ["values"]);

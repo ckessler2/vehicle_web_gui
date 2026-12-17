@@ -1,7 +1,7 @@
 # vehicle_web_gui: detailed state
 
 The current state of vehicle_web_gui in more detail than `CLAUDE.md` has room
-for. Edit it in place; don't append to it. Last updated 2026-12-03 (skeleton app: Marabou only, no browser libraries), on `main`.
+for. Edit it in place; don't append to it. Last updated 2026-12-17, on `main`.
 
 ## What it is
 
@@ -42,7 +42,8 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
   - `X-Vehicle-Web-Gui-Tab` header on every request.
   - Headers must not be repeated; chunked bodies are refused; JSON only; every error reply
     closes the connection.
-  - Marabou only; its options only from `MARABOU_OPTIONS`, sent as one `--solver-args`.
+  - Marabou only, with its defaults: the app passes no solver options (the command-line mode
+    passes whatever arguments the user gives).
   - Folder paths: no NUL, not absolute, resolved inside `/work`, allowed extension; saving only
     `.vcl`.
 - **Static files:** any other GET is a file under `/app/site`, by file type, with
@@ -71,7 +72,9 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
   `tutorial_test.mjs candidate-train --training` runs each Training example's rounds (train,
   then verify; about 3 min, mostly ACAS round 3). Published after the main image, so a training failure never holds that back. Tags: `train`,
   `<revision>-train`, `<date>-train`, `vehicle-X.Y.Z-train` (never overwritten), and `t-<hash>` last.
-- A failed scheduled build opens an issue.
+- A failed build or publish on `main` opens an issue. Each scheduled run re-enables the workflow
+  (its own job, the only one with `actions: write`), which is meant to stop GitHub's 60-day
+  inactivity pause; GitHub doesn't document that this works.
 
 ## Facts learned the hard way
 
@@ -146,8 +149,6 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
    folder on Windows and Mac.
 4. **Supply chain:** sign images (cosign keyless) and add build provenance.
 5. **Maintenance:**
-   - a keepalive for the scheduled workflow (GitHub disables schedules after 60 days without
-     activity);
    - a plan for Python 3.11's end of life (October 2027).
 6. **Smaller:**
    - a Codespaces route;

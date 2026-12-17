@@ -26,7 +26,6 @@
   --on-accent: #ffffff;
   --shadow: 0 14px 36px rgba(18, 35, 52, 0.08);
   --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: "Times New Roman", Times, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --size-small: 0.85rem;
   --size-body: 1rem;
@@ -82,10 +81,6 @@ body[data-theme="light"] {
   --muted: #536373;
   --accent: #1d6fa5;
   --shadow: 0 14px 36px rgba(18, 35, 52, 0.08);
-}
-
-body[data-font-mode="serif"] {
-  --font: var(--font-serif);
 }
 
 /* Base */
@@ -220,14 +215,6 @@ input[type="number"]::-webkit-inner-spin-button {
   line-height: inherit;
 }
 
-.site-title {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text);
-  text-decoration: none;
-}
 
 .header-spacer {
   flex: 1;
@@ -268,11 +255,6 @@ input[type="number"]::-webkit-inner-spin-button {
 
 .subtab:hover {
   color: var(--text);
-}
-
-.subtab.is-active {
-  color: var(--text);
-  border-bottom-color: var(--accent);
 }
 
 .site-footer {
@@ -383,9 +365,6 @@ input[type="number"]::-webkit-inner-spin-button {
     flex-wrap: wrap;
     gap: 8px;
     row-gap: 4px;
-  }
-  .site-title {
-    font-size: 1.1rem;
   }
   .header-spacer {
     display: none;
@@ -633,11 +612,10 @@ body[data-theme="dark"] .segmented > .is-active {
   color: #fff;
 }
 
-/* Header: the logo is as tall as the whole header (owner, 2026-12-11): at least 76 px, and as
-   tall as the tabs and checkboxes when they wrap (the router sets --logo-size to their height) */
+/* Header: the logo, 76 px (60 px on phones), with About and the checkbox along its bottom */
 .site-header > .header-brand .page-image {
-  width: max(76px, var(--logo-size, 0px));
-  height: max(76px, var(--logo-size, 0px));
+  width: 76px;
+  height: 76px;
 }
 
 .site-header:has(> .header-brand) {
@@ -645,9 +623,8 @@ body[data-theme="dark"] .segmented > .is-active {
   align-items: end;
 }
 
-/* The tabs line up with the bottom of the logo (owner, 2026-12-10) */
+/* About lines up with the bottom of the logo (owner, 2026-12-10) */
 .site-header > .header-brand,
-.site-header > .header-brand .site-title,
 .site-header > .header-brand .page-image {
   display: block;
 }
@@ -660,7 +637,7 @@ body[data-theme="dark"] .segmented > .is-active {
   align-items: flex-end;
 }
 
-/* The display checkboxes line up with the tab text */
+/* The checkbox lines up with the About text */
 .header-bar > .header-checks {
   margin-bottom: 9px;
 }
@@ -679,15 +656,8 @@ body[data-theme="dark"] .segmented > .is-active {
 
 @media (max-width: 640px) {
   .site-header > .header-brand .page-image {
-    width: max(60px, var(--logo-size, 0px));
-    height: max(60px, var(--logo-size, 0px));
-  }
-}
-
-/* Very narrow phones: the tabs wrap rather than widen the page. */
-@media (max-width: 360px) {
-  .subtabs {
-    flex-wrap: wrap;
+    width: 60px;
+    height: 60px;
   }
 }
 
@@ -1270,6 +1240,64 @@ details.vw-row[open] > summary .vw-row-head::after {
 .vw-figure figcaption {
   color: var(--muted);
   font-size: var(--size-small);
+}
+
+/* At a glance: a dataset property's elements as cells, and counterexample pictures in the row. */
+.vw-grid,
+.vw-glance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 6px 0 2px 24px;
+}
+
+.vw-cell {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+/* Not by colour alone: proved cells are solid, failed ones striped, undecided ones hollow. */
+.vw-cell.is-proved { background: var(--ok); }
+.vw-cell.is-false { background: repeating-linear-gradient(45deg, var(--bad) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--bad); }
+.vw-cell.is-timeout,
+.vw-cell.is-unknown { background: transparent; box-shadow: inset 0 0 0 2px var(--warn); }
+.vw-cell.is-running,
+.vw-cell.is-pending,
+.vw-cell.is-skipped { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); }
+
+.vw-grid-box { margin: 6px 0 2px 24px; }
+.vw-grid-box > .vw-grid { margin: 0; }
+.vw-grid-more,
+.vw-grid-failed {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.vw-glance { gap: 12px; }
+
+.vw-glance-item {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.vw-glance .vw-picture { width: 56px !important; }
+.vw-glance-key {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+.vw-glance figcaption { display: none; }
+details[open] > summary .vw-glance { display: none; }
+
+.vw-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* Queries (query-graph.js): each property's queries as a graph, and the text of the one picked. */

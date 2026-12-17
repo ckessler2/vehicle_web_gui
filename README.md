@@ -15,7 +15,7 @@ graphical interface, but it is not up to date.
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) on Windows,
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) on Mac, or
    [Docker Engine](https://docs.docker.com/engine/install/) on Linux.
-2. Run this in a terminal (PowerShell on Windows). The first start downloads about 90 MB.
+2. Run this in a terminal (PowerShell on Windows):
 
    ```bash
    docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui
@@ -30,25 +30,26 @@ graphical interface, but it is not up to date.
   folder you run the command from (on Linux also `--user "$(id -u):$(id -g)"`, so saved files
   are yours). Use a folder with only your verification files.
 - **Training:** end the image name with `:train`; see [Training](#training).
-- **Offline:** drop `--pull=always` to start the image you already have.
+- **Offline:** drop `--pull=always` to start the image you already have (the first start needs
+  the internet).
 
 ## Examples
 
-**Open** lists the specifications of the [Vehicle tutorial](https://vehicle-lang.github.io/tutorial/)
-that Marabou can verify, plus a tiny built-in network. Times are with the default 2 CPUs and 4 GB.
+**Open** lists examples from the [Vehicle tutorial](https://vehicle-lang.github.io/tutorial/), plus
+a tiny built-in network. Times are with the default 2 CPUs and 4 GB of memory.
 
 | Example | Result |
 | --- | --- |
 | ACAS Xu property 3, network 1_7 | counterexample, seconds |
 | Iris classifier, sample answers to exercise 4 (properties 1–6) | 1 of 6 holds, seconds |
-| MNIST robustness, 2 images, ε = 0.005 | both robust, ~40 s |
-| Strong classification robustness (exercise 4) | both robust, ~5 s |
-| Fashion-MNIST robustness, first 10 images (exercise 7) | all robust, ~50 s |
+| Iris classifier, robustness on the 30 test flowers (ε = 0.1) | 24 robust, 6 not, seconds |
+| MNIST robustness, 2 images, ε = 0.005 | both robust, under a minute |
+| Fashion-MNIST robustness, first 10 images, ε = 0.005 (exercise 7) | all robust, about a minute |
 | Robustness over the box around 5 inputs (exercise 5 sample) | counterexample, seconds |
-| Before / after property-driven training: ACAS Xu 1_8 (properties 1, 3, 4, 9); Fashion-MNIST, first 10 images, ε = 0.02 | 1 → 4 of 4 hold; 6 → 8 of 10 robust, up to ~3 min |
-| Wind controller; with records (exercise 3); centred stability (exercise 4); with parameters (challenge) | all proved, seconds |
-
-Some tutorial exercises are left out because Marabou or Vehicle can't run them.
+| ACAS Xu 1_8 (properties 1, 3, 4, 9), before / after property-driven training | 1 / 4 of 4 hold, seconds |
+| Fashion-MNIST, first 10 images, ε = 0.02, before / after property-driven training | 6 / 8 of 10 robust, a few minutes |
+| ACAS Xu 1_8, properties 5 and 7, with a 60 s limit | a counterexample, then a timeout |
+| Wind controller; with parameters (challenge) | proved, seconds |
 
 ## Reading the results
 
@@ -61,33 +62,51 @@ Some tutorial exercises are left out because Marabou or Vehicle can't run them.
 
 - **≤ badge:** Marabou has no strict inequalities, so Vehicle relaxes `x < y` to `x ≤ y`. A
   counterexample may then lie exactly on the boundary.
-- **Datasets:** a property over a dataset is one row, e.g. "robust: 41 proved · 2 counterexamples".
+- **Datasets:** a property over a dataset is one row, e.g. "robust — 6 of 10 proved · 4
+  counterexamples", with a square per element (solid: proved, striped: not). `robust!3` is element
+  3, counting from 0.
 - **Queries:** the progress bar counts Marabou queries; in the graph, green supports and red breaks
   the property.
-- **Pictures:** 2-D values are drawn as pictures; Values shows the numbers.
+- **Pictures:** 2-D values are drawn as pictures; Values shows the numbers. If one dataset's
+  entries have the counterexample's shape, the dataset entry is drawn beside it.
 - **Errors:** Vehicle's errors replace the rows; Full output keeps everything.
 - **Run record** (under Full output): the specification, input hashes, versions, verdicts and a
   `docker run` command that repeats the run with the same image.
 
 ## Training
 
-The training image (`:train`; about 380 MB to download, 2 GB on disk) adds **Train**: Vehicle
+The larger training image (`:train`) adds **Train**: Vehicle
 turns each property into a loss, and PyTorch changes the network's weights on the CPU so the
 properties hold more often. The Training examples under Open walk through it: verify, train,
 verify again.
 
-- **Settings:** properties, epochs, batch size, learning rate, and the loss (Vehicle's own logic,
-  or DL2).
+- **Settings:** properties, epochs, batch size, learning rate, and how a property becomes a loss
+  (Vehicle's own logic, or DL2's).
 - **Result:** a new version under **Networks ▾**, chosen for Verify. Every version is kept with
   its last result, to compare, download or save to your folder.
 - **Limits:** small networks and datasets, no GPU. Only the property's loss is used, so accuracy
   can drop. Common ONNX layers only.
 
+## Known errors
+
+- **WSL errors (Windows):** run `wsl --update`, and keep Docker Desktop's WSL 2 option.
+- **docker not found / no daemon:** start Docker Desktop, or the Docker service
+  (`sudo systemctl start docker`).
+- **Port already allocated:** close the other vehicle_web_gui tab, or use another port:
+  `-p 127.0.0.1:9000:8765 -e VEHICLE_WEB_GUI_HOST_PORT=9000`.
+- **"Open the link from the terminal":** use the full link it printed; it holds the key.
+- **Permission denied saving (Linux):** add `--user "$(id -u):$(id -g)"`.
+- **Slow on Apple Silicon:** the image runs emulated, several times slower. In Docker Desktop's
+  settings, "Use Rosetta for x86_64/amd64 emulation" can help.
+- **A file is missing under Open:** your folder is read up to 4 folders deep (2000 files at most),
+  skipping hidden folders.
+
+
 ## Scripts and CI
 
 Given a command, the image runs it instead of the app. `vehicle-web-gui-verify` takes the
 arguments of `vehicle verify`, prints one line per property and exits 0 if all hold, 1 if any
-does not, and 2 on an error. Run it in the folder with your files (on Windows, drop `--user …`):
+does not, and 2 on an error or an undecided property. Run it in the folder with your files (on Windows, drop `--user …`):
 
 ```bash
 docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
@@ -101,15 +120,14 @@ docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -
   editor uses Marabou's defaults.
 - **Plain Vehicle:** any command works, e.g. `… vehicle-web-gui vehicle --version`. Vehicle writes
   a cache file beside the specification, so the folder must be writable.
-- **Speed:** each `docker run` takes a second or two to start; Apple Silicon is several times
-  slower (emulated).
+- **Speed:** each `docker run` takes a second or two to start.
 
 ### JSON summary
 
 Add `--json` for one JSON object on stdout: `result` (`holds`, `fails` or `error`), `exitCode`,
 `held`, `failed`, `errors`, `vehicle`, `image`, and `properties`, each with `name`, `verdict`
 (`holds`, `fails`, `timeout` or `unknown`), `errors` and, with `--cache out`, the `counterexample`
-folder (IDX files, one per variable). A dataset property has one entry per element, like `robust!3`.
+folder (IDX files, the MNIST data format, one per variable). A dataset property has one entry per element, like `robust!3`.
 
 ### From Python
 
@@ -135,18 +153,6 @@ A failing property fails the step:
     vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
 ```
 
-## Known errors
-
-- **WSL errors (Windows):** run `wsl --update`, and keep Docker Desktop's WSL 2 option.
-- **docker not found / no daemon:** start Docker Desktop, or the Docker service
-  (`sudo systemctl start docker`).
-- **Port already allocated:** close the other vehicle_web_gui tab, or use another port:
-  `-p 127.0.0.1:9000:8765 -e VEHICLE_WEB_GUI_HOST_PORT=9000`.
-- **"Open the link from the terminal":** use the full link it printed; it holds the key.
-- **Permission denied saving (Linux):** add `--user "$(id -u):$(id -g)"`.
-- **A file is missing under Open:** your folder is read up to 4 folders deep (2000 files at most),
-  skipping hidden folders.
-
 ## Removing it
 
 ```bash
@@ -165,8 +171,8 @@ Images from before December 2026 need
 - **Lifetime:** it waits 10 minutes for its link to be opened, and stops 10 s after the last tab
   closes (a reload keeps it running), or 2 minutes after a tab was last heard from. After each
   run, every process the run started is killed and its files deleted.
-- **Versions:** Marabou's latest release (2.0.0, April 2024) is x86-only, for Python 3.8–3.11, so
-  the image is x86 on Python 3.11. A daily build tries the newest Vehicle and Marabou and publishes
+- **Versions:** the image is x86 with Python 3.11, because that is what Marabou is published for;
+  other machines emulate it. A daily build tries the newest Vehicle and Marabou and publishes
   only if its tests and every tutorial example pass; the training image also has to train two
   examples that Marabou then proves. Each image is tagged with its revision, which run records
   name, and its Vehicle release.
@@ -209,8 +215,7 @@ node runner/tutorial_test.mjs vehicle-web-gui
 ```
 
 To try changes to the page without rebuilding, add `-v "$PWD":/app/site:ro` to the start command,
-run from this folder. vehicle_web_gui was part of [ckessler2.github.io](https://github.com/ckessler2/ckessler2.github.io)
-(as easyNNV) until December 2026.
+run from this folder.
 
 ## Licence and citation
 

@@ -16,7 +16,7 @@ test("firstEntries keeps the header and the first n entries of an IDX file", () 
 test("examples have unique ids and tutorial paths without symbolic links", () => {
   const ids = EXAMPLES.map((e) => e.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const e of EXAMPLES.filter((e) => !e.local)) {
+  for (const e of EXAMPLES) {
     // chapter-*/chapter-code folders of chapters 2 and 3 hold links to resources-by-dataset.
     for (const path of [e.spec, ...Object.values(e.networks ?? {})]) {
       assert.ok(!/chapter-[23]\/chapter-code\/.*\.(onnx|idx)$/.test(path), path);

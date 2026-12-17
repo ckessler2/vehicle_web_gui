@@ -64,12 +64,25 @@ backlog.
 - README shortened and reordered (2026-12-17, owner): intro, Why?, Quick start, Options,
   Examples, Reading the results, Training, then the reference sections; Features section and
   screenshot removed; troubleshooting is now "Known errors".
+- Review round (2026-12-17, owner asked "do them all"):
+  - Examples: added Iris robustness on the test set (spec in `runner/example/iris-robust.vcl`)
+    and an ACAS Xu timeout example; dropped `mnist-scr`, `wind-records`, `wind-centred` (same
+    verdicts as their neighbours). The tutorial test accepts `expect.timeout`.
+  - Results: dataset properties show a grid of verdict cells (solid/striped/hollow, not colour
+    alone); an image counterexample shows beside its dataset entry when exactly one dataset
+    matches by shape (`comparison` in `src/vehicle/renderers.js`). Nothing is rebuilt: the
+    tutorial specs use `image - perturbation`, and the page can't know the sign.
+  - Removed the router, nav and state modules and the Sans serif toggle; `bootstrap.js` builds
+    the header. CI re-enables its schedule each run and opens an issue on any failed build.
+  - Not done, on purpose: removing the query graph (owner declined 2026-12-16) and replacing
+    Networks ▾ versions with Undo (the training walkthroughs rely on choosing the original).
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
 - Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that
   stays tied to its tab). `vehicle-web-gui-verify --json` prints a summary (verdict per property:
   holds/fails/timeout/unknown, counterexample folder with `--cache`); README "Scripts and CI" has
-  Python, IDX-reading, one-container and GitHub Actions recipes. Exit codes unchanged.
+  Python and GitHub Actions recipes pinned to revision `2026-12-17-a397b91` (`vehicle-0.30.0`
+  predates `--json`). Exit codes unchanged.
 - CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
   `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).

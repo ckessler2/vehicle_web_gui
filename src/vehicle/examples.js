@@ -1,6 +1,7 @@
 // Example specifications for Verify. Except for the tiny built-in one, they come from the Vehicle
 // tutorial (https://vehicle-lang.github.io/tutorial/) and are fetched on demand from its repository
-// on GitHub, at a pinned commit; none are hosted here.
+// on GitHub, at a pinned commit; only specifications written here (paths starting "./") are hosted
+// here.
 //
 // Paths point at real files, not the tutorial's symbolic links (GitHub serves a link as its
 // target's path). Results and times were measured with the runner image (2 CPUs, 4 GB).
@@ -20,7 +21,8 @@ const WIND = "chapter-5/";
  * Groups of examples. Each example: spec (path), networks {name: path}, datasets {name: path or
  * {path, first}} (first: keep only the first n entries of an IDX file), parameters {name: value},
  * properties (names ticked; default all), timeout (s), expect {holds, fails}: the verdicts that
- * runner/tutorial_test.mjs checks on each image build. `local` examples come from this site.
+ * runner/tutorial_test.mjs checks on each image build (timeout: true when the run is meant to reach its
+ * time limit). Paths starting "./" come from this site.
  * Training examples also have: steps (shown beside the editor), patch ({note: [lines], replace:
  * [[from, to]]}: text changed in the fetched specification, with the note at its top), and train: the Train panel's settings, and
  * rounds [{ epochs?, learningRate?, from?: "original", holds, fails }]: each round trains (from the
@@ -34,7 +36,6 @@ export const EXAMPLE_GROUPS = [
         id: "tiny",
         title: "Tiny ReLU network",
         expect: { holds: 1, fails: 1 },
-        local: true,
         spec: "./runner/example/spec.vcl",
         networks: { f: "./runner/example/model.onnx" },
       },
@@ -60,6 +61,15 @@ export const EXAMPLE_GROUPS = [
         // property0 only checks that the files load, and Vehicle 0.29 cannot compile it.
         properties: ["property1", "property2", "property3", "property4", "property5", "property6"],
       },
+      {
+        id: "iris-robust",
+        title: "Iris classifier: robustness on the 30 test flowers",
+        expect: { holds: 24, fails: 6 },
+        spec: "./runner/example/iris-robust.vcl",
+        networks: { iris: `${R}iris/iris_model.onnx` },
+        datasets: { testData: `${R}iris/iris_test_data.idx`, testLabels: `${R}iris/iris_test_label.idx` },
+        parameters: { epsilon: "0.1" },
+      },
     ],
   },
   {
@@ -71,15 +81,6 @@ export const EXAMPLE_GROUPS = [
         title: "MNIST robustness, 2 images",
         expect: { holds: 2, fails: 0 },
         spec: `${R}mnist/mnist-robustness.vcl`,
-        networks: { classifier: `${R}mnist/mnist-classifier.onnx` },
-        datasets: { trainingImages: `${R}mnist/t2-images.idx`, trainingLabels: `${R}mnist/t2-labels.idx` },
-        parameters: { epsilon: "0.005" },
-      },
-      {
-        id: "mnist-scr",
-        title: "Strong classification robustness (exercise 4)",
-        expect: { holds: 2, fails: 0 },
-        spec: "chapter-3/solutions/mnist-robustness-scr.vcl",
         networks: { classifier: `${R}mnist/mnist-classifier.onnx` },
         datasets: { trainingImages: `${R}mnist/t2-images.idx`, trainingLabels: `${R}mnist/t2-labels.idx` },
         parameters: { epsilon: "0.005" },
@@ -127,6 +128,16 @@ export const EXAMPLE_GROUPS = [
         properties: ["property1", "property3", "property4", "property9"],
       },
       {
+        id: "acas-timeout",
+        title: "ACAS Xu network 1_8, properties 5 and 7 (60 s limit)",
+        // Property 5 fails within seconds; property 7 takes Marabou far longer than the limit.
+        expect: { holds: 0, fails: 1, timeout: true },
+        spec: `${ACAS2}acasXu-upstream.vcl`,
+        networks: { acasXu: `${ACAS2}acasXu_1_8.onnx` },
+        properties: ["property5", "property7"],
+        timeout: 60,
+      },
+      {
         id: "fmnist-vanilla",
         title: "Fashion-MNIST, trained the ordinary way",
         expect: { holds: 6, fails: 4 },
@@ -161,20 +172,6 @@ export const EXAMPLE_GROUPS = [
         title: "Wind controller",
         expect: { holds: 1, fails: 0 },
         spec: `${WIND}chapter-code/windController.vcl`,
-        networks: { controller: `${WIND}chapter-code/controller.onnx` },
-      },
-      {
-        id: "wind-records",
-        title: "Wind controller with records (exercise 3)",
-        expect: { holds: 1, fails: 0 },
-        spec: `${WIND}solutions/windController-records-solution.vcl`,
-        networks: { controller: `${WIND}chapter-code/controller.onnx` },
-      },
-      {
-        id: "wind-centred",
-        title: "Centred stability (exercise 4)",
-        expect: { holds: 2, fails: 0 },
-        spec: `${WIND}solutions/windController-centred-stability-solution.vcl`,
         networks: { controller: `${WIND}chapter-code/controller.onnx` },
       },
       {
@@ -213,7 +210,6 @@ EXAMPLE_GROUPS.push({
       id: "train-tiny",
       title: "Tiny network: train a failing property",
       expect: { holds: 1, fails: 1 },
-      local: true,
       spec: "./runner/example/spec.vcl",
       networks: { f: "./runner/example/model.onnx" },
       train: { ...TINY_TRAIN, properties: ["belowOneAndAHalf"], rounds: [{ holds: 1, fails: 1 }, { from: "original", epochs: 20, holds: 2, fails: 0 }] },
@@ -228,7 +224,6 @@ EXAMPLE_GROUPS.push({
       id: "train-points",
       title: "Two points: train a property over a dataset",
       expect: { holds: 1, fails: 1 },
-      local: true,
       spec: "./runner/example/points.vcl",
       networks: { f: "./runner/example/model.onnx" },
       datasets: { points: "./runner/example/points.idx" },
@@ -261,7 +256,7 @@ EXAMPLE_GROUPS.push({
 
 export const EXAMPLES = EXAMPLE_GROUPS.flatMap((group) => group.examples);
 
-const urlOf = (example, path) => (example.local ? path : RAW + path);
+const urlOf = (path) => (path.startsWith("./") ? path : RAW + path);
 
 async function fetchOk(url, kind) {
   const response = await fetch(url);
@@ -301,17 +296,17 @@ function patched(text, patch) {
 export async function fetchExample(example) {
   const entries = (obj) => Object.entries(obj ?? {});
   const [specification, networks, datasets] = await Promise.all([
-    fetchOk(urlOf(example, example.spec), "text").then((text) => patched(text, example.patch)),
+    fetchOk(urlOf(example.spec), "text").then((text) => patched(text, example.patch)),
     Promise.all(
       entries(example.networks).map(async ([name, path]) => [
         name,
-        { fileName: `${fileName(path)} (example)`, bytes: await fetchOk(urlOf(example, path), "bytes") },
+        { fileName: `${fileName(path)} (example)`, bytes: await fetchOk(urlOf(path), "bytes") },
       ]),
     ),
     Promise.all(
       entries(example.datasets).map(async ([name, source]) => {
         const { path, first } = typeof source === "string" ? { path: source } : source;
-        let bytes = await fetchOk(urlOf(example, path), "bytes");
+        let bytes = await fetchOk(urlOf(path), "bytes");
         if (first) bytes = firstEntries(bytes, first);
         const label = first ? `${fileName(path)}, first ${first} (example)` : `${fileName(path)} (example)`;
         return [name, { fileName: label, bytes, extension: path.split(".").pop().toLowerCase() }];

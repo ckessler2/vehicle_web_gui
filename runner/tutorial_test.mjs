@@ -58,9 +58,16 @@ async function run(loaded, networks, extra = {}) {
   return { events, ok: reply.ok && done?.outcome === "finished" && done.exitCode === 0, status: reply.status, done };
 }
 
+/** Whether a run ended as expected: finished, or (expect.timeout) stopped at its time limit. */
+function ended(result, expect) {
+  return expect?.timeout ? result.status === 200 && result.done?.outcome === "timeout" : result.ok;
+}
+
 /** Verifies and checks the verdicts against {holds, fails}; prints a line and records a failure. */
 async function check(label, loaded, networks, expect, started) {
-  const { events, ok: ran, status, done } = await run(loaded, networks);
+  const result = await run(loaded, networks);
+  const { events, status, done } = result;
+  const ran = ended(result, expect);
   const finished = events.filter((e) => e.type === "vehicle" && e.event.tag === "PropertyFinish").map((e) => e.event.contents[1]);
   const got = { holds: finished.filter(Boolean).length, fails: finished.filter((ok) => !ok).length };
   const ok = ran && got.holds === expect?.holds && got.fails === expect?.fails;
