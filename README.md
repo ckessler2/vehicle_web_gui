@@ -3,7 +3,7 @@
 A web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and the
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou) verifier, in a single Docker image.
 
-## Why?
+### Why?
 
 Vehicle installs with pip, but Marabou doesn't install everywhere easily. So Vehicle cannot verify
 on Windows, on Apple Silicon or with a recent Python without extra work. Vehicle has its own
