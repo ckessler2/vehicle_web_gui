@@ -106,8 +106,10 @@ does not, and 2 on an error. Run it in the folder with your files (on Windows, d
 docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
 ```
 
-- **Pinned versions:** tag `vehicle-0.30.0` (one per Vehicle release, never overwritten) or a
-  revision such as `2026-12-03-abc1234`. Without a tag you get the latest image.
+- **Pinned versions:** a revision tag such as `2026-12-17-a397b91` keeps that image for good, so
+  results don't change by themselves. Without a tag you get the latest image. Tags like
+  `vehicle-0.30.0` mark the first image built with each Vehicle release, so they may lack newer
+  features such as `--json`.
 - **Marabou's options** (`--num-workers`, `--timeout`, `--snc` …): add `--solver-args "…"`. The
   editor uses Marabou's defaults.
 - **Plain Vehicle:** any command works, e.g. `… vehicle-web-gui vehicle --version`. Vehicle writes
@@ -144,7 +146,7 @@ A property over a dataset or tensor has one entry per element, named like `robus
 ```python
 import json, os, subprocess
 
-IMAGE = "ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0"  # pinned, so results don't change by themselves
+IMAGE = "ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91"  # pinned, so results don't change by themselves
 USER = ["--user", f"{os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []  # not on Windows
 
 def verify(*args):
@@ -166,7 +168,7 @@ To skip the start-up for each run, start one container, run each check in it, th
 Several can run at once; give each its own `--cpus` and `--memory`.
 
 ```bash
-docker run -d --name vwg --init --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0 sleep infinity
+docker run -d --name vwg --init --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91 sleep infinity
 docker exec vwg vehicle-web-gui-verify --json --specification spec.vcl --network f:model.onnx --solver Marabou
 docker rm -f vwg
 ```
@@ -179,7 +181,7 @@ A failing property fails the step:
 - name: Verify the network
   run: >
     docker run --rm -v "$PWD:/work" --user "$(id -u):$(id -g)" -w /work
-    ghcr.io/ckessler2/vehicle-web-gui:vehicle-0.30.0
+    ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91
     vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
 ```
 
@@ -205,7 +207,7 @@ docker image prune -a -f --filter "label=org.opencontainers.image.source=https:/
 ```
 
 Images from before December 2026 carry an older label; remove those with
-`docker rmi ghcr.io/ckessler2/vehicle-web-gui` (add `:train` for the training image).
+`docker rmi $(docker images ghcr.io/ckessler2/vehicle-web-gui --format "{{.Repository}}:{{.Tag}}")`.
 
 ## How it works
 
