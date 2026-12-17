@@ -36,20 +36,11 @@ backlog.
 **Conventions:**
 
 - **Git:** finished, tested work goes to `main`. Keep model names out of commits and code; end
-  commits with the attribution trailer from the session's instructions. The owner edits the README
-  on GitHub directly: fetch before starting, and merge (never force-push) if a push is rejected.
-- **README is public twice:** on GitHub and on ckessler2.github.io (`readme.html?repo=vehicle_web_gui`
-  fetches it live, so edits show there at once). Check both render (tables, code blocks, #links).
-  The app links to two of its headings, "Reading the results" (`src/pages/vehicle-page.js`) and
-  "Training" (`src/vehicle/train.js`): rename those and update the links.
+  commits with the attribution trailer from the session's instructions.
 - **Look:** one stylesheet, `style.css`: its first part came from ckessler2.github.io's `site.css`
   (Inter upright only, colour tokens, header, tabs), then the app's rules (merged 2026-12-16,
   unused rules removed). No longer synced with the site.
-- **Before reporting:** `npm test`, the smoke test, and a browser check at 1280 px and 375 px. If
-  Docker can't run in the sandbox, say so; CI runs the smoke and tutorial tests on every push to
-  `main` (`gh api repos/ckessler2/vehicle_web_gui/actions/runs` for results). Outside the app the
-  page shows only a note; to see the editor, serve the folder and add `data-app="1"` to `<html>`
-  (e.g. a Playwright route).
+- **Before reporting:** `npm test`, the smoke test, and a browser check at 1280 px and 375 px.
 - **Commands:**
   - `npm test` (18 tests, no dependencies).
   - `docker build --platform linux/amd64 --target marabou -f runner/Dockerfile -t
@@ -79,17 +70,9 @@ backlog.
 - CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
   `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
-- **Last CI run (2026-12-16, run 49901161500):** build, smoke test (incl. `--json`), parser check
-  and every tutorial example passed; publishing failed (`permission_denied: write_package`), so the
-  training-image steps were skipped and haven't run since the move.
-- **Waiting on the owner:** give this repository write access to the GHCR package
-  `vehicle-web-gui` (package settings, Manage Actions access), then re-run the workflow; until
-  then the daily build can't publish and users keep the last image built from the old repository.
-  Also: macOS (Apple Silicon) testing; contacting the Vehicle team.
-- **Offered, owner said not now (2026-12-16):** moving CLAUDE.md, LOG.md and STATE.md to a private
-  repository and rewriting history to drop them; cutting training (~600 lines, 2 GB image), the
-  query graph and pictures (~180 lines) or the font; a separate exit code for timeouts. Advised
-  against: a scriptable API for GUI sessions (scripts use the command-line mode instead).
+- **Waiting on the owner:** give this repository write access to the GHCR packages
+  `vehicle-web-gui` (package settings, Manage Actions access); until then the
+  daily build can't publish. macOS (Apple Silicon) testing; contacting the Vehicle team.
 - Key files: `runner/server.py`, `runner/vehicle-web-gui-verify`, `runner/Dockerfile`,
   `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,
   `src/pages/vehicle-page.js`, `STATE.md`.
