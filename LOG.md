@@ -8,4 +8,14 @@
 - CI: Docker Hub refused base-image pulls (429), so CI pulls from AWS's copy (`ARG BASE`); publishing still fails until the owner grants package access.
 - Added `vehicle-web-gui-verify --json` and README recipes (Python, IDX, one container, GitHub Actions); smoke test checks it (CI passed).
 - Removed from CLAUDE.md: the notes on the old names and on syncing `site.css` with the site.
+
+## 2026-12-17
+
+- Publishing fixed: owner gave the repo Write access to the GHCR package; run 50037263376 published `latest` and `train`; issue #1 closed.
+- README cut to ~1,700 words and reordered (Why?, Quick start, Options, Examples, Reading the results, Training, Known errors, then reference); screenshot removed; recipes pinned to `2026-12-17-a397b91` (`vehicle-0.30.0` predates `--json`).
+- Three review agents (README, project, examples). A suspected dataset-counterexample bug was not real (Vehicle names the folder `robust!3-assignments`); smoke test now checks it (65/70 checks).
+- Examples: added Iris robustness (`runner/example/iris-robust.vcl`) and an ACAS Xu 60 s timeout run; dropped `mnist-scr`, `wind-records`, `wind-centred`.
+- Results: verdict grid per dataset element, image counterexample beside its dataset entry (only when one dataset matches; no rebuilding, specs use `image - perturbation`).
+- Removed router/nav/state, the Editor tab and Sans serif toggle. CI: issue on any failed build on main; keep-alive job for the schedule. Run 50076751637 passed and published.
+- Decided: keep the query graph (owner declined 2026-12-16) and Networks ▾ versions (training walkthroughs use them). Removed from CLAUDE.md: the "give write access" wait.
 - 2026-12-18: browser opens by default (Quick start: one command per system; Linux tested); tiny example left Open; Open twice as wide; opening clears old results.
