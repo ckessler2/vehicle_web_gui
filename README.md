@@ -15,13 +15,28 @@ graphical interface, but it is not up to date.
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) on Windows,
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) on Mac, or
    [Docker Engine](https://docs.docker.com/engine/install/) on Linux.
-2. Run this in a terminal (PowerShell on Windows):
+2. Run the command for your system in a terminal. It opens vehicle_web_gui in your browser when
+   it is ready.
 
-   ```bash
-   docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui
+   Windows (PowerShell):
+
+   ```powershell
+   docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui | ForEach-Object { $_; if ($_ -match '^\s*(http://\S+)') { Start-Process $Matches[1] } }
    ```
 
-3. Open the link it prints, `http://127.0.0.1:8765/#/verify?token=…`.
+   Mac:
+
+   ```bash
+   docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui | while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) open "$l";; esac; done
+   ```
+
+   Linux:
+
+   ```bash
+   docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui | while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) (xdg-open "$l" >/dev/null 2>&1 &);; esac; done
+   ```
+
+3. If no browser opens, open the link it prints, `http://127.0.0.1:8765/#/verify?token=…`.
 4. Close the tab to stop it.
 
 ## Options
@@ -30,6 +45,7 @@ graphical interface, but it is not up to date.
   folder you run the command from (on Linux also `--user "$(id -u):$(id -g)"`, so saved files
   are yours). Use a folder with only your verification files.
 - **Training:** end the image name with `:train`; see [Training](#training).
+- **No browser:** leave out everything from `|` on; then open the printed link yourself.
 - **Offline:** drop `--pull=always` to start the image you already have (the first start needs
   the internet).
 

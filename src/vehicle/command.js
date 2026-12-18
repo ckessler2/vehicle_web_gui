@@ -22,7 +22,7 @@ export function imageRef(version = "latest", train = false) {
 const mount = (os) => ['-v "${PWD}:/work"', os === "Linux" ? '--user "$(id -u):$(id -g)"' : ""];
 
 /**
- * With open on: Docker's output passes through a loop that prints each line and opens the browser
+ * With open on (the default): Docker's output passes through a loop that prints each line and opens the browser
  * at the line holding the link (the server prints it alone, indented; read trims it). The key stays
  * in Docker's output, as without the loop.
  */
@@ -34,9 +34,9 @@ const OPENER = {
 
 /**
  * The start command. os: Linux, Mac or Windows (PowerShell); folder: use the current folder; open:
- * open the browser; train: the image that can also train.
+ * open the browser at the link (default); train: the image that can also train.
  */
-export function buildCommand({ os = "Linux", folder = false, open = false, train = false, version = "latest" } = {}) {
+export function buildCommand({ os = "Linux", folder = false, open = true, train = false, version = "latest" } = {}) {
   return [
     "docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765",
     "--read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges",

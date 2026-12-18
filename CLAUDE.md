@@ -76,6 +76,9 @@ backlog.
     the header. CI re-enables its schedule each run and opens an issue on any failed build.
   - Not done, on purpose: removing the query graph (owner declined 2026-12-16) and replacing
     Networks ▾ versions with Undo (the training walkthroughs rely on choosing the original).
+- The start command opens the browser by default (2026-12-18, owner): the README's Quick start
+  has one command per system (`buildCommand`'s `open`, now true by default; the stopped-app hint
+  picks the system from the browser). Tested on Linux only.
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
 - Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that

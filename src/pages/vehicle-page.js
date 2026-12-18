@@ -580,10 +580,12 @@ function renderAppState() {
   if (c === "no-token") box.append(el("h3", "", "Open the link from the terminal"), hint("It holds the key; this address alone has none."));
   else if (c === "wrong-token") box.append(el("h3", "", "Key from an earlier start"), hint("Open the latest link from the terminal."));
   else {
-    const command = buildCommand({ train: !!runner.info?.train });
+    const agent = navigator.userAgent;
+    const os = /Windows/.test(agent) ? "Windows" : /Mac OS/.test(agent) && !/iPhone|iPad/.test(agent) ? "Mac" : "Linux";
+    const command = buildCommand({ os, train: !!runner.info?.train });
     const line = el("div", "vw-command");
     line.append(el("code", "vw-command-text", command), copyButton(() => command));
-    box.append(el("h3", "", "vehicle_web_gui has stopped"), hint("To continue, run this again and open the new link:"), line);
+    box.append(el("h3", "", "vehicle_web_gui has stopped"), hint("To continue, run this again; it opens the new link:"), line);
   }
   return box;
 }

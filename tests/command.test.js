@@ -9,11 +9,11 @@ test("the image and its tags", () => {
   assert.equal(imageRef("bad tag; rm -rf /"), IMAGE);
   assert.equal(imageRef("latest", true), `${IMAGE}:train`);
   assert.equal(imageRef("vehicle-0.30.0", true), `${IMAGE}:vehicle-0.30.0-train`);
-  assert.match(buildCommand({ train: true }), new RegExp(`${IMAGE}:train$`));
+  assert.match(buildCommand({ train: true, open: false }), new RegExp(`${IMAGE}:train$`));
 });
 
 test("the start command: hardened, local only, ends with the image", () => {
-  const cmd = buildCommand();
+  const cmd = buildCommand({ open: false });
   assert.match(cmd, /^docker run --rm --init --pull=always --platform=linux\/amd64 -p 127\.0\.0\.1:8765:8765 /);
   assert.match(cmd, /--read-only .*--cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2/);
   assert.match(cmd, new RegExp(`${IMAGE}$`));
@@ -27,7 +27,7 @@ test("your folder: mounted at /work; on Linux the container runs as you", () => 
 });
 
 test("open in browser: per system it opens the printed link", () => {
-  assert.match(buildCommand({ open: true }), /vehicle-web-gui \| while read -r l; .*xdg-open "\$l"/);
+  assert.match(buildCommand(), /vehicle-web-gui \| while read -r l; .*xdg-open "\$l"/); // the default
   assert.match(buildCommand({ open: true, os: "Mac" }), /\| while read -r l; .* open "\$l";;/);
   assert.match(buildCommand({ open: true, os: "Windows" }), /\| ForEach-Object \{ \$_; .*Start-Process \$Matches\[1\]/);
   assert.match(buildCommand({ open: true, folder: true }), /:\/work" .*vehicle-web-gui \| while/);
