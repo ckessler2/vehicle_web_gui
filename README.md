@@ -1,13 +1,12 @@
 # vehicle_web_gui
 
-A web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and the
-[Marabou](https://github.com/NeuralNetworkVerification/Marabou) verifier, in a single Docker image.
+A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and
+[Marabou](https://github.com/NeuralNetworkVerification/Marabou).
 
 ### Why?
 
-Vehicle installs with pip, but Marabou doesn't install everywhere easily. So Vehicle cannot verify
-on Windows, on Apple Silicon or with a recent Python without extra work. Vehicle has its own
-graphical interface, but it is not up to date.
+Vehicle installs with pip but Marabou doesn't install everywhere, so Vehicle cannot verify
+on Windows, on Apple Silicon or with a recent Python easily. Vehicle has a GUI but it is outdated.
 
 ## Quick start
 
