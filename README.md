@@ -5,8 +5,7 @@ A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial
 
 ### Why?
 
-Vehicle's GUI is outdated, and Marabou doesn't install everywhere, so Vehicle cannot verify
-on Windows on Apple Silicon.
+Vehicle's GUI is outdated, and Marabou doesn't install everywhere easily.
 
 ## Quick start
 
