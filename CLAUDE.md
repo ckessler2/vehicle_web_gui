@@ -79,6 +79,9 @@ backlog.
 - The start command opens the browser by default (2026-12-18, owner): the README's Quick start
   has one command per system (`buildCommand`'s `open`, now true by default; the stopped-app hint
   picks the system from the browser). Tested on Linux only.
+- 2026-12-18 (owner): the tiny ReLU example left Open (the training examples still use its
+  network), so the page starts on ACAS Xu property 3, fetched from GitHub; the Open menu is twice
+  as wide; opening anything clears the last run's results (unless a run is going).
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
 - Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that

@@ -111,7 +111,7 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
 
   | Example | Result | Time |
   |---|---|---|
-  | Tiny network, ACAS Xu, Iris, wind | — | 1–3 s |
+  | ACAS Xu, Iris, wind | — | 1–3 s |
   | MNIST | — | 46 s |
   | Strong classification robustness | — | 5 s |
   | Fashion-MNIST, 10 images | — | 45 s |

@@ -149,7 +149,15 @@ function scheduleOutput() {
   });
 }
 
+/** Forget the last run, so the results pane matches what is loaded now (a running job stays). */
+function clearResults() {
+  if (isRunning()) return;
+  runner.job = null;
+  lastRun = null;
+}
+
 async function loadExample(example = EXAMPLES[0]) {
+  clearResults();
   form.loading = example.title;
   form.error = null;
   form.specPath = null;
@@ -192,6 +200,7 @@ function newFile() {
   if (form.specification.trim() && !window.confirm("Start a new specification? Unsaved changes are lost.")) return;
   Object.assign(form, { specification: "", networks: {}, versions: {}, datasets: {}, parameters: {}, specPath: null, skip: new Set(), error: null, example: null });
   exampleTimeout(null);
+  clearResults();
   current?.setSpec("");
 }
 
@@ -215,6 +224,7 @@ async function openFromFolder(path) {
     form.specPath = path;
     form.example = null;
     exampleTimeout(null);
+    clearResults();
     form.error = null;
     folder.message = null;
   } catch (error) {
@@ -361,6 +371,7 @@ function buildToolbar() {
     form.specPath = null;
     form.example = null;
     exampleTimeout(null);
+    clearResults();
     form.error = null;
     current?.setSpec(form.specification);
   });
@@ -387,7 +398,7 @@ function buildToolbar() {
   openButton.addEventListener("click", () => refreshFolder());
   const exampleList = el("div", "vw-example-list");
   exampleList.append(...examples, source);
-  const openMenu = popover(openButton, [menuItem("New file", newFile), menuItem("Open .vcl file…", () => vclInput.click()), folderBox, exampleList]);
+  const openMenu = popover(openButton, [menuItem("New file", newFile), menuItem("Open .vcl file…", () => vclInput.click()), folderBox, exampleList], { className: "vw-open-menu" });
 
   // Inputs the specification declares, and which properties to verify.
   const inputsButton = el("button", "secondary-button vw-tool");

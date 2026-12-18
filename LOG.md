@@ -8,4 +8,4 @@
 - CI: Docker Hub refused base-image pulls (429), so CI pulls from AWS's copy (`ARG BASE`); publishing still fails until the owner grants package access.
 - Added `vehicle-web-gui-verify --json` and README recipes (Python, IDX, one container, GitHub Actions); smoke test checks it (CI passed).
 - Removed from CLAUDE.md: the notes on the old names and on syncing `site.css` with the site.
-- 2026-12-18: start command opens the browser by default (README Quick start: one command per system; tested on Linux only).
+- 2026-12-18: browser opens by default (Quick start: one command per system; Linux tested); tiny example left Open; Open twice as wide; opening clears old results.

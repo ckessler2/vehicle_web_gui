@@ -1161,6 +1161,11 @@ details.vw-row[open] > summary .vw-row-head::after {
 
 /* ---------- Examples menu and property selection ---------- */
 
+/* Open: twice the other panels' width, so example titles fit on one line. */
+.vw-page .vw-open-menu .popover-panel {
+  max-width: min(600px, calc(100vw - 32px));
+}
+
 .vw-menu-note {
   margin: 2px 8px 0;
   color: var(--muted);

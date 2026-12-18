@@ -1,4 +1,4 @@
-// Example specifications for Verify. Except for the tiny built-in one, they come from the Vehicle
+// Example specifications for Verify. Except for the training ones on the tiny network, they come from the Vehicle
 // tutorial (https://vehicle-lang.github.io/tutorial/) and are fetched on demand from its repository
 // on GitHub, at a pinned commit; only specifications written here (paths starting "./") are hosted
 // here.
@@ -29,18 +29,6 @@ const WIND = "chapter-5/";
  * last round's network, or the original) and verifies; tutorial_test.mjs --training checks them.
  */
 export const EXAMPLE_GROUPS = [
-  {
-    title: "Built in",
-    examples: [
-      {
-        id: "tiny",
-        title: "Tiny ReLU network",
-        expect: { holds: 1, fails: 1 },
-        spec: "./runner/example/spec.vcl",
-        networks: { f: "./runner/example/model.onnx" },
-      },
-    ],
-  },
   {
     title: "Tutorial chapter 2: ACAS Xu",
     href: chapter(2),

@@ -51,8 +51,7 @@ graphical interface, but it is not up to date.
 
 ## Examples
 
-**Open** lists examples from the [Vehicle tutorial](https://vehicle-lang.github.io/tutorial/), plus
-a tiny built-in network. Times are with the default 2 CPUs and 4 GB of memory.
+**Open** lists examples from the [Vehicle tutorial](https://vehicle-lang.github.io/tutorial/). Times are with the default 2 CPUs and 4 GB of memory.
 
 | Example | Result |
 | --- | --- |
