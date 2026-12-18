@@ -49,13 +49,6 @@ export function buildCommand({ os = "Linux", folder = false, open = true, train 
     .join(" ");
 }
 
-/** Command-line mode, for scripts and CI: verify in the current folder; exits 1 if a property fails. */
-export function cliCommand({ os = "Linux", version = "latest", args = "--specification spec.vcl --network f:model.onnx" } = {}) {
-  return ["docker run --rm --platform=linux/amd64", ...mount(os), "-w /work", imageRef(version), "vehicle-web-gui-verify", args, "--solver Marabou"]
-    .filter(Boolean)
-    .join(" ");
-}
-
 /** The command that frees the disk space afterwards: every vehicle_web_gui image (any tag, old
  * versions, the training image) that no container uses, and nothing else. */
 export function removeCommands() {

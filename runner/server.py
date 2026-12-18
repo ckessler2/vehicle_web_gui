@@ -4,8 +4,7 @@ Standard library only. Meant to run inside the image (see Dockerfile), started w
 `docker run ... -p 127.0.0.1:8765:8765 ghcr.io/ckessler2/vehicle-web-gui`. At start it makes a
 random key and prints a link holding it (in the URL fragment, which browsers never send); the
 page opened from that link keeps the key for its tab. The app stops itself when the page goes.
-Given a command instead (`docker run ... IMAGE vehicle verify ...`), the image runs that command
-and exits: the command-line mode, for scripts and CI.
+It takes no command: given one, it says so and exits.
 
 Like Jupyter, everything is same-origin: the page and its API come from this server, so no
 other site is allowed in (no CORS). Requests to the API need a local Host, this page's own
@@ -45,12 +44,9 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-# Command-line mode: run the given command (e.g. vehicle verify ...) instead of the app.
+# The image runs only the app (there is no command-line mode).
 if __name__ == "__main__" and len(sys.argv) > 1:
-    try:
-        os.execvp(sys.argv[1], sys.argv[1:])
-    except OSError as error:
-        sys.exit(f"Cannot run {sys.argv[1]}: {error.strerror}")
+    sys.exit("vehicle_web_gui takes no command: start it without one and use the page.")
 
 TOKEN_SHA256 = ""  # set in main(): the SHA-256 of the key in the printed link
 HOST_PORT = os.environ.get("VEHICLE_WEB_GUI_HOST_PORT", "8765")  # the port as published on the host

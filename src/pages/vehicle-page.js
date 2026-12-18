@@ -10,7 +10,6 @@ import {
   cancelJob,
   IN_APP,
   buildCommand,
-  cliCommand,
   imageRef,
   listFolder,
   readFolderFile,
@@ -32,7 +31,7 @@ import { RENDERERS, renderersFor, imageShape, comparison } from "../vehicle/rend
 // Compile only writes the queries; "Queries" draws each property's queries as a graph.
 // Train (the train image only) lowers the chosen properties' loss; each trained network becomes a
 // new version under Networks ▾, which keeps every version and its last Verify result.
-// Marabou's own options are for the command-line mode (README, Scripts and CI).
+// Marabou runs with its default options.
 //
 // Typing never redraws the editor: runner events, streamed output and edits update the toolbar
 // and the result pane in place (current.refresh), so the editor keeps focus and selection.
@@ -858,7 +857,7 @@ function renderFullOutput(job, open) {
   details.open = open || view.fullOutputOpen;
   details.addEventListener("toggle", () => (view.fullOutputOpen = details.open));
   const record = button("Run record", {
-    title: "JSON: versions, input hashes, verdicts, and a command to repeat the run",
+    title: "JSON: versions, input hashes and verdicts",
     onClick: async () => downloadTextFile(JSON.stringify(await runRecord(), null, 2), "vehicle-web-gui-run.json", "application/json"),
   });
   const pre = el("pre", "mono output-box vw-output-text", displayText(job.output) || "(no output yet)");
@@ -886,7 +885,7 @@ const fileNameOf = (name, file, extension) => {
   return /\.[a-z0-9]+$/i.test(base) ? base : `${name}.${extension}`;
 };
 
-/** Everything needed to repeat the last run: inputs (with hashes), versions, limits, verdicts, command. */
+/** Everything needed to repeat the last run: inputs (with hashes), versions, limits, verdicts. */
 async function runRecord() {
   const run = lastRun;
   const job = runner.job;
@@ -903,13 +902,6 @@ async function runRecord() {
   const networks = await files(run.job.networks, "onnx");
   const datasets = await files(run.job.datasets, "idx");
   const published = /^\d{4}-\d{2}-\d{2}-[0-9a-f]{7}$/.test(versions.image ?? "");
-  const args = [
-    "-s spec.vcl",
-    ...Object.entries(networks).map(([n, f]) => `-n ${n}:${f.file}`),
-    ...Object.entries(datasets).map(([n, f]) => `-d ${n}:${f.file}`),
-    ...Object.entries(run.job.parameters).map(([n, v]) => `-p ${n}:${v}`),
-    ...run.job.properties.map((p) => `-y ${p}`),
-  ];
   return {
     tool: "vehicle_web_gui",
     mode: run.job.mode,
@@ -929,10 +921,6 @@ async function runRecord() {
       limits: { ...(run.info?.limits ?? {}), timeoutSeconds: run.job.timeout },
     },
     inputs: { specification: run.job.specification, networks, datasets, parameters: run.job.parameters, properties: run.job.properties },
-    repeat: run.job.mode === "train" ? undefined : {
-      note: "Save the specification as spec.vcl next to the input files, then run this in that folder (on Windows and Mac, without --user …). It exits 0 if every property holds, 1 if not.",
-      command: cliCommand({ version: published ? versions.image : "latest", args: args.join(" ") }),
-    },
     output: displayText(job?.output ?? ""),
   };
 }

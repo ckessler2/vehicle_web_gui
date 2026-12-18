@@ -1,7 +1,7 @@
 # vehicle_web_gui: detailed state
 
 The current state of vehicle_web_gui in more detail than `CLAUDE.md` has room
-for. Edit it in place; don't append to it. Last updated 2026-12-17, on `main`.
+for. Edit it in place; don't append to it. Last updated 2026-12-18, on `main`.
 
 ## What it is
 
@@ -21,10 +21,8 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
   sorted, no hidden folders or links out), `GET /file?path=` reads one, `PUT /file?path=` saves a
   `.vcl` (5 MB). The page: Open lists the `.vcl` files and has Save; each input row has a
   "From your folder…" picker.
-- **Command-line mode:** `server.py` execs its arguments if given any. `vehicle-web-gui-verify`
-  (`runner/vehicle-web-gui-verify`) runs `vehicle --json verify` and exits 0/1/2 (all hold / one fails /
-  error); plain `vehicle verify` exits 0 whatever the verdicts. Vehicle writes `spec.vclo` beside
-  the specification, so the folder must be writable. `cliCommand()` in `src/vehicle/command.js`.
+- **No command-line mode** (removed 2026-12-18, owner): given a command, `server.py` refuses it
+  and exits. Someone who only wants the command line needs plain Vehicle and Marabou, not this.
 - Browser side: `src/vehicle/runner-client.js` (`IN_APP`, key, heartbeat, beacon, Stop vehicle_web_gui,
   folder calls), `src/vehicle/command.js` (commands), `src/vehicle/results.js` (JSON events),
   `src/vehicle/examples.js` (with each example's expected verdicts).
@@ -42,8 +40,7 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
   - `X-Vehicle-Web-Gui-Tab` header on every request.
   - Headers must not be repeated; chunked bodies are refused; JSON only; every error reply
     closes the connection.
-  - Marabou only, with its defaults: the app passes no solver options (the command-line mode
-    passes whatever arguments the user gives).
+  - Marabou only, with its defaults: the app passes no solver options.
   - Folder paths: no NUL, not absolute, resolved inside `/work`, allowed extension; saving only
     `.vcl`.
 - **Static files:** any other GET is a file under `/app/site`, by file type, with
@@ -52,8 +49,8 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
 - **Cleanup:** after every job the app kills the process group plus `kill(-1)` and wipes `/tmp`.
 - **Container flags:** `--read-only --tmpfs /tmp --cap-drop=ALL no-new-privileges --memory
   --cpus=2 --pids-limit=256 -p 127.0.0.1:8765:8765`.
-- **Smoke test:** 65 checks on the main image, 70 on the training image (folder, command-line and,
-  in the training image, train-then-verify checks included).
+- **Smoke test:** 60 checks on the main image, 65 on the training image (folder, refused command
+  and, in the training image, train-then-verify checks included).
 
 ## CI (`.github/workflows/runner-image.yml`)
 

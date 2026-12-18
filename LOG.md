@@ -18,4 +18,4 @@
 - Results: verdict grid per dataset element, image counterexample beside its dataset entry (only when one dataset matches; no rebuilding, specs use `image - perturbation`).
 - Removed router/nav/state, the Editor tab and Sans serif toggle. CI: issue on any failed build on main; keep-alive job for the schedule. Run 50076751637 passed and published.
 - Decided: keep the query graph (owner declined 2026-12-16) and Networks ▾ versions (training walkthroughs use them). Removed from CLAUDE.md: the "give write access" wait.
-- 2026-12-18: browser opens by default (Quick start: one command per system; Linux tested); tiny example left Open; Open twice as wide; opening clears old results; logo replaced by the README's title and subtitle, footer shortened.
+- 2026-12-18: browser opens by default (Quick start: one command per system; Linux tested); tiny example left Open; Open twice as wide; opening clears old results; logo replaced by the README's title and subtitle, footer shortened; command-line mode removed (plain Vehicle in Docker does the same; smoke 60/65). Owner will offer the packaging, not the UI, to the official editor.

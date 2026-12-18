@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCommand, cliCommand, imageRef, removeCommands, IMAGE } from "../src/vehicle/command.js";
+import { buildCommand, imageRef, removeCommands, IMAGE } from "../src/vehicle/command.js";
 
 test("the image and its tags", () => {
   assert.equal(imageRef(), IMAGE);
@@ -33,12 +33,7 @@ test("open in browser: per system it opens the printed link", () => {
   assert.match(buildCommand({ open: true, folder: true }), /:\/work" .*vehicle-web-gui \| while/);
 });
 
-test("command-line mode and removal", () => {
-  assert.equal(
-    cliCommand({ version: "vehicle-0.30.0" }),
-    `docker run --rm --platform=linux/amd64 -v "\${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ${IMAGE}:vehicle-0.30.0 vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou`,
-  );
-  assert.doesNotMatch(cliCommand({ os: "Windows" }), /--user/);
+test("removal", () => {
   const prunes = removeCommands();
   assert.equal(prunes.length, 1);
   for (const prune of prunes) assert.match(prune, /^docker image prune -a -f --filter "label=org\.opencontainers\.image\.source=https:\/\/github\.com\/ckessler2\//);

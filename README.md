@@ -79,8 +79,8 @@ A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial
 - **Pictures:** 2-D values are drawn as pictures; Values shows the numbers. If one dataset's
   entries have the counterexample's shape, the dataset entry is drawn beside it.
 - **Errors:** Vehicle's errors replace the rows; Full output keeps everything.
-- **Run record** (under Full output): the specification, input hashes, versions, verdicts and a
-  `docker run` command that repeats the run with the same image.
+- **Run record** (under Full output): the specification, input hashes, versions (with the image's
+  revision tag) and verdicts.
 
 ## Training
 
@@ -110,57 +110,6 @@ verify again.
 - **A file is missing under Open:** your folder is read up to 4 folders deep (2000 files at most),
   skipping hidden folders.
 
-
-## Scripts and CI
-
-Given a command, the image runs it instead of the app. `vehicle-web-gui-verify` takes the
-arguments of `vehicle verify`, prints one line per property and exits 0 if all hold, 1 if any
-does not, and 2 on an error or an undecided property. Run it in the folder with your files (on Windows, drop `--user …`):
-
-```bash
-docker run --rm --platform=linux/amd64 -v "${PWD}:/work" --user "$(id -u):$(id -g)" -w /work ghcr.io/ckessler2/vehicle-web-gui vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
-```
-
-- **Pinned versions:** a revision tag such as `2026-12-17-a397b91` keeps that image for good, so
-  results don't change by themselves. Without a tag you get the latest image. Tags like
-  `vehicle-0.30.0` mark the first image built with each Vehicle release, so they may lack newer
-  features such as `--json`.
-- **Marabou's options** (`--num-workers`, `--timeout`, `--snc` …): add `--solver-args "…"`. The
-  editor uses Marabou's defaults.
-- **Plain Vehicle:** any command works, e.g. `… vehicle-web-gui vehicle --version`. Vehicle writes
-  a cache file beside the specification, so the folder must be writable.
-- **Speed:** each `docker run` takes a second or two to start.
-
-### JSON summary
-
-Add `--json` for one JSON object on stdout: `result` (`holds`, `fails` or `error`), `exitCode`,
-`held`, `failed`, `errors`, `vehicle`, `image`, and `properties`, each with `name`, `verdict`
-(`holds`, `fails`, `timeout` or `unknown`), `errors` and, with `--cache out`, the `counterexample`
-folder (IDX files, the MNIST data format, one per variable). A dataset property has one entry per element, like `robust!3`.
-
-### From Python
-
-```python
-import json, os, subprocess
-
-IMAGE = "ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91"  # pinned, so results don't change by themselves
-USER = ["--user", f"{os.getuid()}:{os.getgid()}"] if hasattr(os, "getuid") else []  # not on Windows
-command = ["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{os.getcwd()}:/work", "-w", "/work", *USER,
-           IMAGE, "vehicle-web-gui-verify", "--json", "--specification", "spec.vcl", "--network", "f:model.onnx", "--solver", "Marabou"]
-report = json.loads(subprocess.run(command, capture_output=True, text=True).stdout)
-```
-
-### GitHub Actions
-
-A failing property fails the step:
-
-```yaml
-- name: Verify the network
-  run: >
-    docker run --rm -v "$PWD:/work" --user "$(id -u):$(id -g)" -w /work
-    ghcr.io/ckessler2/vehicle-web-gui:2026-12-17-a397b91
-    vehicle-web-gui-verify --specification spec.vcl --network f:model.onnx --solver Marabou
-```
 
 ## Removing it
 

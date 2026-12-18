@@ -2,7 +2,7 @@
 
 Starts the image the way the README tells users to (hardened, port on 127.0.0.1 only), reads
 the key from the link it prints, then checks the example verification, the page, the request
-checks, your-folder mode (-v …:/work), the command-line mode,
+checks, your-folder mode (-v …:/work), that it refuses a command,
 and that the app stops itself. The daily image build publishes an image only if this passes.
 """
 
@@ -358,46 +358,13 @@ try:
         request("/shutdown", f"{TOKEN} {TAB}".encode(), token=None, content_type="text/plain", tab=None)
         wait_for_exit(name, 30)
 
-        # Command-line mode: the image runs the command it is given, here Vehicle on the folder.
-        # Vehicle writes a compiled copy (spec.vclo) beside the specification, so the folder is
-        # writable, and on Linux the container runs as your user (as the README says).
-        cli = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{work}:/work", "-w", "/work",
-                              "--user", f"{os.getuid()}:{os.getgid()}", IMAGE, "vehicle", "verify", "--specification", "spec.vcl", "--network", "f:nets/model.onnx",
-                              "--solver", "Marabou"], capture_output=True, text=True, timeout=300)
-        text = cli.stdout + cli.stderr
-        check("command line: vehicle verify runs on the folder",
-              "belowTwoAndAHalf" in text and "belowOneAndAHalf" in text and "Traceback" not in text, text[-2000:])
-        def ci(*extra):
-            return subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", "-v", f"{work}:/work", "-w", "/work",
-                                   "--user", f"{os.getuid()}:{os.getgid()}", IMAGE, "vehicle-web-gui-verify", "--specification",
-                                   "spec.vcl", "--network", "f:nets/model.onnx", "--solver", "Marabou", *extra],
-                                  capture_output=True, text=True, timeout=300)
-        some = ci()
-        check("command line: vehicle-web-gui-verify exits 1 when a property does not hold",
-              some.returncode == 1 and "belowOneAndAHalf: does not hold" in some.stdout
-              and "belowTwoAndAHalf: holds" in some.stdout, some.stdout + some.stderr)
-        summary = ci("--json", "--cache", "out")
-        try:
-            report = json.loads(summary.stdout)
-            verdicts = {p["name"]: p["verdict"] for p in report["properties"]}
-        except (ValueError, KeyError, TypeError):
-            report, verdicts = {}, {}
-        check("command line: --json prints a summary with each verdict and the counterexample's folder",
-              summary.returncode == 1 and report.get("result") == "fails" and report.get("exitCode") == 1
-              and verdicts == {"belowTwoAndAHalf": "holds", "belowOneAndAHalf": "fails"}
-              and any(p.get("counterexample") for p in report.get("properties", [])),
-              summary.stdout + summary.stderr)
-        held = ci("--property", "belowTwoAndAHalf")
-        check("command line: vehicle-web-gui-verify exits 0 when all hold", held.returncode == 0, held.stdout + held.stderr)
-        broken = ci("--property", "noSuchProperty")
-        check("command line: vehicle-web-gui-verify exits 2 on an error", broken.returncode == 2, broken.stdout + broken.stderr)
-        version = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", IMAGE, "Marabou", "--version"],
+        # No command-line mode: given a command, the image refuses it rather than starting the app.
+        refused = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", IMAGE, "vehicle", "--version"],
                                  capture_output=True, text=True, timeout=120)
-        check("command line: Marabou runs too", version.returncode == 0, version.stdout + version.stderr)
-        missing = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", IMAGE, "no-such-command"],
+        check("a command is refused", refused.returncode != 0 and "takes no command" in refused.stderr, refused.stderr)
+        version = subprocess.run(["docker", "run", "--rm", "--platform=linux/amd64", "--entrypoint", "Marabou", IMAGE, "--version"],
                                  capture_output=True, text=True, timeout=120)
-        check("command line: an unknown command fails clearly", missing.returncode != 0 and "Cannot run" in missing.stderr,
-              missing.stderr)
+        check("Marabou runs", version.returncode == 0, version.stdout + version.stderr)
     finally:
         shutil.rmtree(work, ignore_errors=True)
         shutil.rmtree(outside, ignore_errors=True)

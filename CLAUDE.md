@@ -21,7 +21,7 @@ backlog.
 - **Always the newest tools:** Vehicle, Marabou and the image are unpinned and rebuilt daily.
   Reproducibility comes from revision tags (`vehicle-X.Y.Z`) and run records.
 - **Minimal UI with details on demand:** ⓘ popovers and disclosures; short, plain text.
-- **Names:** image `vehicle-web-gui`, CLI `vehicle-web-gui-verify`. Internal route key stays
+- **Names:** image `vehicle-web-gui`. Internal route key stays
   `verify`. The old names (image `easynnv-runner`, CLI `easynnv-verify`) were dropped 2026-12-16
   (owner); the last `easynnv-runner` image stays on GHCR but gets no updates.
 - **Later, only when asked:** a GPU training image, and VNNLIB verifiers.
@@ -44,8 +44,8 @@ backlog.
 - **Commands:**
   - `npm test` (18 tests, no dependencies).
   - `docker build --platform linux/amd64 --target marabou -f runner/Dockerfile -t
-    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (65 checks;
-    70 on `--target train`), `node runner/check_parser.mjs <events file>`
+    vehicle-web-gui:test .`, then `python3 runner/smoke_test.py vehicle-web-gui:test` (60 checks;
+    65 on `--target train`), `node runner/check_parser.mjs <events file>`
     (`VEHICLE_WEB_GUI_SMOKE_OUTPUT`), and `node runner/tutorial_test.mjs vehicle-web-gui:test`
     (every example, about 7 min, port 8765; `--training` for the training rounds).
   - **Releasing a version:** the version and date live in `CITATION.cff`.
@@ -86,17 +86,18 @@ backlog.
   subtitle; the footer is "By Colin Kessler · Homepage · Source".
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
-- Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that
-  stays tied to its tab). `vehicle-web-gui-verify --json` prints a summary (verdict per property:
-  holds/fails/timeout/unknown, counterexample folder with `--cache`); README "Scripts and CI" has
-  Python and GitHub Actions recipes pinned to revision `2026-12-17-a397b91` (`vehicle-0.30.0`
-  predates `--json`). Exit codes unchanged.
+- Command-line mode removed (2026-12-18, owner): `vehicle-web-gui-verify`, README "Scripts and
+  CI" and the run record's repeat command are gone; the image refuses a command. Reason: for the
+  command line alone, plain Vehicle and Marabou in Docker do the same.
+- The official Vehicle specification editor (PyQt6, Matthew Daggitt) was redesigned 2026-12-08…15
+  and overlaps this UI; it is unreleased (needs Vehicle's dev branch) and needs Marabou installed.
+  The owner plans to offer Matthew the Docker/Marabou packaging rather than this UI.
 - CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
   `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
 - Publishing works from this repository (2026-12-17): it has Write access to the GHCR package
   `vehicle-web-gui`; run 50037263376 published `latest` and `train`.
 - **Waiting on the owner:** macOS (Apple Silicon) testing; contacting the Vehicle team.
-- Key files: `runner/server.py`, `runner/vehicle-web-gui-verify`, `runner/Dockerfile`,
+- Key files: `runner/server.py`, `runner/Dockerfile`,
   `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,
   `src/pages/vehicle-page.js`, `STATE.md`.

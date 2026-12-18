@@ -1,6 +1,5 @@
 # vehicle_web_gui app image: the newest Vehicle and Marabou, server.py and the vehicle_web_gui page, so `docker run` gives the whole app at http://127.0.0.1:8765. Rebuilt daily by
 # .github/workflows/runner-image.yml, which publishes it only if smoke_test.py passes.
-# Given a command (docker run IMAGE vehicle verify ...), it runs that instead (server.py).
 # Build context: the vehicle_web_gui folder (docker build --target marabou -f runner/Dockerfile .).
 # Vehicle publishes builds for Linux, macOS and Windows, but Marabou (maraboupy 2.0.0) only for x86
 # Linux and Intel macOS, on Python 3.8-3.11; so the image is linux/amd64 (Apple Silicon Macs run it
@@ -22,8 +21,6 @@ RUN pip install --no-cache-dir --only-binary=:all: --upgrade --no-deps \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin runner
 
 COPY runner/server.py /app/server.py
-# For scripts and CI: vehicle verify with an exit code that says whether every property holds.
-COPY --chmod=755 runner/vehicle-web-gui-verify /usr/local/bin/vehicle-web-gui-verify
 # The page, served at http://127.0.0.1:8765/ (see server.py, serve_site).
 COPY index.html style.css /app/site/
 COPY fonts /app/site/fonts
