@@ -3,10 +3,6 @@
 A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou).
 
-### Why?
-
-Vehicle's GUI is outdated, and Marabou doesn't install everywhere easily.
-
 ## Quick start
 
 1. Install and start Docker:
