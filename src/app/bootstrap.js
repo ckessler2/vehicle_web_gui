@@ -1,4 +1,4 @@
-// The page: a header (logo, About ↗ to the README, dark mode), the editor, and a footer.
+// The page: a header (name and subtitle, About ↗ to the README, dark mode), the editor, and a footer.
 
 import { el } from "../components/ui.js";
 import { renderVehiclePage } from "../pages/vehicle-page.js";
@@ -28,10 +28,17 @@ function savedDark() {
 const link = (text, href, className = "inline-link") => Object.assign(el("a", className, text), { href });
 
 function header() {
-  // The logo is the page's main heading: its alt text is the name.
-  const logo = Object.assign(el("img", "page-image"), { src: "logo.png", alt: APP_NAME });
+  // The README's title and subtitle.
+  const tagline = el("span", "header-tagline");
+  tagline.append(
+    "A Dockerised web interface for ",
+    link("Vehicle", "https://vehicle-lang.github.io/tutorial/"),
+    " and ",
+    link("Marabou", "https://github.com/NeuralNetworkVerification/Marabou"),
+    ".",
+  );
   const brand = el("h1", "header-brand");
-  brand.append(logo);
+  brand.append(el("span", "header-title", APP_NAME), tagline);
   const nav = el("nav", "subtabs");
   nav.setAttribute("aria-label", "Page");
   nav.append(Object.assign(link("About ↗", REPO, "subtab"), { target: "_blank", rel: "noopener noreferrer" }));
@@ -51,11 +58,9 @@ function header() {
 function footer() {
   const node = el("footer", "site-footer");
   node.append(
-    `${APP_NAME}: a web interface for `,
-    link("Vehicle", "https://vehicle-lang.readthedocs.io/"),
-    " and Marabou, running in Docker, by Colin Kessler (",
+    "By Colin Kessler · ",
     link("Homepage", "https://ckessler2.github.io/"),
-    ") · ",
+    " · ",
     link("Source", REPO),
   );
   return node;

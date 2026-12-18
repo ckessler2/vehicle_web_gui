@@ -25,7 +25,7 @@ COPY runner/server.py /app/server.py
 # For scripts and CI: vehicle verify with an exit code that says whether every property holds.
 COPY --chmod=755 runner/vehicle-web-gui-verify /usr/local/bin/vehicle-web-gui-verify
 # The page, served at http://127.0.0.1:8765/ (see server.py, serve_site).
-COPY index.html style.css logo.png /app/site/
+COPY index.html style.css /app/site/
 COPY fonts /app/site/fonts
 COPY src /app/site/src
 COPY runner/example /app/site/runner/example

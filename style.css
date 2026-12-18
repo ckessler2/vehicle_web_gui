@@ -302,37 +302,6 @@ input[type="number"]::-webkit-inner-spin-button {
 
 /* Fingers need bigger targets than mouse pointers. */
 
-/* Every page's image (photo or logo) sits top left, square. */
-.page-image {
-  display: block;
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-}
-
-/* A tool's logo is its title: left of the header, spanning the bar and the tabs. */
-.site-header:has(> .header-brand) {
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  column-gap: var(--space-5);
-}
-
-.site-header > .header-brand {
-  grid-row: span 2;
-}
-
-.site-header > .header-brand .page-image {
-  width: 112px;
-  height: 112px;
-  /* The logo sits in a small box (owner, 2026-12-11) */
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  /* Border back (owner, 2026-12-11); plain white in every look and in dark mode (owner, 2026-12-11) */
-  background: #fff;
-  object-fit: contain;
-}
-
 @media (pointer: coarse) {
   .run-button,
   .secondary-button {
@@ -347,17 +316,6 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 @media (max-width: 520px) {
-  .page-image {
-    width: 72px;
-    height: 72px;
-  }
-  .site-header:has(> .header-brand) {
-    column-gap: var(--space-3);
-  }
-  .site-header > .header-brand .page-image {
-    width: 88px;
-    height: 88px;
-  }
   :root {
     --size-h1: 1.55rem;
   }
@@ -612,25 +570,38 @@ body[data-theme="dark"] .segmented > .is-active {
   color: #fff;
 }
 
-/* Header: the logo, 76 px (60 px on phones), with About and the checkbox along its bottom */
-.site-header > .header-brand .page-image {
-  width: 76px;
-  height: 76px;
-}
-
-.site-header:has(> .header-brand) {
-  grid-template-rows: auto;
+/* Header: the name and the README's subtitle on the left; About and the checkbox along their bottom */
+.site-header {
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: end;
+  column-gap: var(--space-5);
 }
 
-/* About lines up with the bottom of the logo (owner, 2026-12-10) */
-.site-header > .header-brand,
-.site-header > .header-brand .page-image {
+.header-title {
   display: block;
+  font-size: var(--size-h1);
+  line-height: 1.2;
 }
 
-.site-header > .header-brand {
-  grid-row: auto;
+.header-tagline {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-header .header-bar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .site-header .subtabs {
+    flex-shrink: 0;
+  }
 }
 
 .header-bar {
@@ -652,13 +623,6 @@ body[data-theme="dark"] .segmented > .is-active {
 
 .header-bar .subtabs {
   margin: 0;
-}
-
-@media (max-width: 640px) {
-  .site-header > .header-brand .page-image {
-    width: 60px;
-    height: 60px;
-  }
 }
 
 /* ---------- Run tab: toolbar, editor beside output ---------- */

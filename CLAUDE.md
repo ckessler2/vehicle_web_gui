@@ -82,6 +82,8 @@ backlog.
 - 2026-12-18 (owner): the tiny ReLU example left Open (the training examples still use its
   network), so the page starts on ACAS Xu property 3, fetched from GitHub; the Open menu is twice
   as wide; opening anything clears the last run's results (unless a run is going).
+- 2026-12-18 (owner): no logo (`logo.png` deleted); the header shows the README's title and
+  subtitle; the footer is "By Colin Kessler · Homepage · Source".
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
   by that label only (the README gives `docker rmi` for images from before the move).
 - Automation (2026-12-16, owner): scripts use the command-line mode, not a GUI session (that
