@@ -4,7 +4,7 @@ A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou).
 
 Marabou's pip package exists only for x86 Linux and Intel Macs, on Python 3.11 or older, so this
-puts Vehicle and Marabou in one image that runs anywhere Docker does. The official GUI is
+puts Vehicle and Marabou in one image that runs anywhere that supports docker. The official GUI is
 [vehicle-specification-editor](https://github.com/vehicle-lang/vehicle-specification-editor), a
 desktop app that needs Marabou installed.
 
