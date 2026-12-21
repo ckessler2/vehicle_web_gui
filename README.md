@@ -4,7 +4,7 @@ A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou).
 
 Marabou's pip package exists only for x86 Linux and Intel Macs, on Python 3.11 or older, so this
-puts Vehicle and Marabou in one image that runs anywhere that supports docker. The official GUI is
+puts Vehicle and Marabou in one image that runs anywhere that supports Docker. The official GUI is
 [vehicle-specification-editor](https://github.com/vehicle-lang/vehicle-specification-editor), a
 desktop app that needs Marabou installed.
 
@@ -37,8 +37,8 @@ desktop app that needs Marabou installed.
    docker run --rm --init --pull=always --platform=linux/amd64 -p 127.0.0.1:8765:8765 --read-only --tmpfs /tmp:size=2g --cap-drop=ALL --security-opt=no-new-privileges --memory=4g --cpus=2 --pids-limit=256 ghcr.io/ckessler2/vehicle-web-gui | while read -r l; do printf '%s\n' "$l"; case "$l" in http://*) (xdg-open "$l" >/dev/null 2>&1 &);; esac; done
    ```
 
-3. If no browser opens, open the link it prints, `http://127.0.0.1:8765/#/verify?token=…`.
-4. Close the tab to stop it.
+3. If no browser opens, open the link it prints.
+4. Close the tab to end the session.
 
 ## Options
 
@@ -62,7 +62,7 @@ desktop app that needs Marabou installed.
 | MNIST robustness, 2 images, ε = 0.005 | both robust, under a minute |
 | Fashion-MNIST robustness, first 10 images, ε = 0.005 (exercise 7) | all robust, about a minute |
 | Robustness over the box around 5 inputs (exercise 5 sample) | counterexample, seconds |
-| ACAS Xu 1_8 (properties 1, 3, 4, 9), before / after property-driven training | 1 / 4 of 4 hold, seconds |
+| ACAS Xu 1_8 (properties 1, 3, 4, 9), before/after property-driven training | 1 / 4 of 4 hold, seconds |
 | Fashion-MNIST, first 10 images, ε = 0.02, before / after property-driven training | 6 / 8 of 10 robust, a few minutes |
 | ACAS Xu 1_8, properties 5 and 7, with a 60 s limit | a counterexample, then a timeout |
 | Wind controller; with parameters (challenge) | proved, seconds |
@@ -99,7 +99,7 @@ verify again.
 - **Settings:** properties, epochs, batch size, learning rate, and how a property becomes a loss
   (Vehicle's own logic, or DL2's).
 - **Result:** a new version under **Networks ▾**, chosen for Verify. Every version is kept with
-  its last result, to compare, download or save to your folder.
+  its last result, to compare, download, or save to your folder.
 - **Limits:** small networks and datasets, no GPU. Only the property's loss is used, so accuracy
   can drop. Common ONNX layers only.
 
