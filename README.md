@@ -3,6 +3,13 @@
 A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial/) and
 [Marabou](https://github.com/NeuralNetworkVerification/Marabou).
 
+Marabou's pip package exists only for x86 Linux and Intel Macs, on Python 3.11 or older, so this
+puts Vehicle and Marabou in one image that runs anywhere Docker does. The official GUI is
+[vehicle-specification-editor](https://github.com/vehicle-lang/vehicle-specification-editor), a
+desktop app that needs Marabou installed.
+
+![ACAS Xu property 3: the editor on the left; on the right, a counterexample and its query](docs/screenshot.png)
+
 ## Quick start
 
 1. Install and start Docker:
@@ -10,7 +17,7 @@ A Dockerised web interface for [Vehicle](https://vehicle-lang.github.io/tutorial
    [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) on Mac, or
    [Docker Engine](https://docs.docker.com/engine/install/) on Linux.
 2. Run the command for your system in a terminal. It opens vehicle_web_gui in your browser when
-   it is ready.
+   it is ready. The extra flags lock the container down (see [Security](#security)).
 
    Windows (PowerShell):
 
@@ -116,9 +123,6 @@ verify again.
 ```bash
 docker image prune -a -f --filter "label=org.opencontainers.image.source=https://github.com/ckessler2/vehicle_web_gui"
 ```
-
-Images from before December 2026 need
-`docker rmi $(docker images ghcr.io/ckessler2/vehicle-web-gui --format "{{.Repository}}:{{.Tag}}")`.
 
 ## How it works
 

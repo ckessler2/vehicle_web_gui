@@ -5,7 +5,7 @@ for. Edit it in place; don't append to it. Last updated 2026-12-18, on `main`.
 
 ## What it is
 
-vehicle_web_gui (formerly Verify, then easyNNV) is a page plus one Docker image
+vehicle_web_gui is a page plus one Docker image
 (`ghcr.io/ckessler2/vehicle-web-gui`, linux/amd64, Python 3.11) that serves the page and runs
 Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io's repository on
 2026-12-16; the README is the user guide (it replaced the site's Get started and About pages).

@@ -63,7 +63,9 @@ backlog.
   `easynnv` names dropped.
 - README shortened and reordered (2026-12-17, owner): intro, Why?, Quick start, Options,
   Examples, Reading the results, Training, then the reference sections; Features section and
-  screenshot removed; troubleshooting is now "Known errors".
+  troubleshooting is now "Known errors".
+- README intro (2026-12-21, owner): why it exists (Marabou's pip platforms), a link to the official
+  editor, and a screenshot (`docs/screenshot.png`; `docs/**` doesn't trigger the image build).
 - Review round (2026-12-17, owner asked "do them all"):
   - Examples: added Iris robustness on the test set (spec in `runner/example/iris-robust.vcl`)
     and an ACAS Xu timeout example; dropped `mnist-scr`, `wind-records`, `wind-centred` (same
@@ -85,7 +87,7 @@ backlog.
 - 2026-12-18 (owner): no logo (`logo.png` deleted); the header shows the README's title and
   subtitle; the footer is "By Colin Kessler · Homepage · Source".
 - Image label `org.opencontainers.image.source` is now this repository; the remove command prunes
-  by that label only (the README gives `docker rmi` for images from before the move).
+  by that label only (the `docker rmi` line for pre-move images was cut 2026-12-21).
 - Command-line mode removed (2026-12-18, owner): `vehicle-web-gui-verify`, README "Scripts and
   CI" and the run record's repeat command are gone; the image refuses a command. Reason: for the
   command line alone, plain Vehicle and Marabou in Docker do the same.
