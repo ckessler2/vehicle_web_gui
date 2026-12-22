@@ -23,3 +23,4 @@
 ## 2026-12-21
 
 - README checked as the Vehicle team would see it: added why it exists (Marabou's pip package is x86 Linux and Intel Mac, Python ≤ 3.11), a link to the official vehicle-specification-editor, the owner's screenshot (`docs/screenshot.png`) and a note that the start command's flags lock the container down; cut the pre-move `docker rmi` line. `docs/**` skips the image build.
+- 2026-12-22: owner emailed Matthew Daggitt (Vehicle) offering the packaging, examples and daily tests; he replied positively ("join forces"); his GUI work is mostly compiler diagnostics.

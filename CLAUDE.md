@@ -93,13 +93,15 @@ backlog.
   command line alone, plain Vehicle and Marabou in Docker do the same.
 - The official Vehicle specification editor (PyQt6, Matthew Daggitt) was redesigned 2026-12-08…15
   and overlaps this UI; it is unreleased (needs Vehicle's dev branch) and needs Marabou installed.
-  The owner plans to offer Matthew the Docker/Marabou packaging rather than this UI.
+  The owner offered Matthew the Docker/Marabou packaging, examples and daily tests (2026-12-21);
+  he replied positively (2026-12-22: "join forces"); his GUI work is mostly in making the compiler
+  produce readable diagnostics, so the GUI itself should be thin. Next step waits on the owner.
 - CI pulls the base image from `public.ecr.aws/docker/library/python:3.11-slim` (Dockerfile
   `ARG BASE`): Docker Hub refused anonymous pulls from GitHub's runners (429), 2026-12-16.
 - Tested with Vehicle 0.30.0, Marabou 2.0.0, PyTorch 2.15.0 (2026-12-04).
 - Publishing works from this repository (2026-12-17): it has Write access to the GHCR package
   `vehicle-web-gui`; run 50037263376 published `latest` and `train`.
-- **Waiting on the owner:** macOS (Apple Silicon) testing; contacting the Vehicle team.
+- **Waiting on the owner:** macOS (Apple Silicon) testing; agreeing with Matthew how to join forces.
 - Key files: `runner/server.py`, `runner/Dockerfile`,
   `runner/smoke_test.py`, `runner/tutorial_test.mjs`, `src/vehicle/command.js`,
   `src/pages/vehicle-page.js`, `STATE.md`.
