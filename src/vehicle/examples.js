@@ -246,10 +246,23 @@ export const EXAMPLES = EXAMPLE_GROUPS.flatMap((group) => group.examples);
 
 const urlOf = (path) => (path.startsWith("./") ? path : RAW + path);
 
+// GitHub's file server sometimes refuses for a moment (503 "Backend.max_conn reached", 429), so a
+// busy or failed request is tried again after 2, 5 and 10 s.
+const RETRY_SECONDS = [2, 5, 10];
+
 async function fetchOk(url, kind) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText} for ${url}`);
-  return kind === "text" ? response.text() : new Uint8Array(await response.arrayBuffer());
+  for (let attempt = 0; ; attempt++) {
+    let response;
+    try {
+      response = await fetch(url);
+    } catch (error) {
+      if (attempt >= RETRY_SECONDS.length) throw error;
+    }
+    if (response?.ok) return kind === "text" ? response.text() : new Uint8Array(await response.arrayBuffer());
+    const busy = !response || response.status === 429 || response.status >= 500;
+    if (!busy || attempt >= RETRY_SECONDS.length) throw new Error(`${response.status} ${response.statusText} for ${url}`);
+    await new Promise((done) => setTimeout(done, RETRY_SECONDS[attempt] * 1000));
+  }
 }
 
 const fileName = (path) => path.split("/").pop();

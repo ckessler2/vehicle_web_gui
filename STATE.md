@@ -1,7 +1,7 @@
 # vehicle_web_gui: detailed state
 
 The current state of vehicle_web_gui in more detail than `CLAUDE.md` has room
-for. Edit it in place; don't append to it. Last updated 2026-12-18, on `main`.
+for. Edit it in place; don't append to it. Last updated 2026-12-26, on `main`.
 
 ## What it is
 
@@ -102,6 +102,8 @@ Vehicle and Marabou for it, like JupyterLab. Moved here from ckessler2.github.io
 - **Tutorial files:** some files in the tutorial repo are symbolic links, and GitHub's raw URLs
   return a link's target path instead of the file. `examples.js` uses the real paths
   (`resources-by-dataset/…`), and a unit test guards this.
+  GitHub's raw file server sometimes answers 503 ("Backend.max_conn reached") or 429 for a
+  moment; `fetchOk` in `examples.js` retries after 2, 5 and 10 s (a 503 failed the 2026-12-26 build).
 - **Memory:** the tutorial's 50-image Fashion-MNIST slices need about 7.7 GB, so the examples use
   the first 10 (`firstEntries()` cuts IDX files in the browser).
 - **Timings with 2 CPUs:**
