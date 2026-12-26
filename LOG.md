@@ -27,4 +27,4 @@
 
 ## 2026-12-26
 
-- The daily build failed (issue #3): not Vehicle (still 0.30.0) but GitHub's raw server answering 503 "Backend.max_conn reached" to the tutorial test. `fetchOk` (`src/vehicle/examples.js`) now retries busy answers (429, 5xx, network errors) after 2, 5 and 10 s; the page gets the same retries. Smoke test, all tutorial examples and a browser check passed.
+- The daily build failed (issue #3): not Vehicle (still 0.30.0) but GitHub's raw server answering 503 "Backend.max_conn reached" to the tutorial test. `fetchOk` (`src/vehicle/examples.js`) now retries busy answers (429, 5xx, network errors) after 2, 5 and 10 s; the page gets the same retries. Smoke test, all tutorial examples and a browser check passed; CI run 51951021338 passed and published; issue #3 closed.
